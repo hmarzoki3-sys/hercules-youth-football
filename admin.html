@@ -48,17 +48,33 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
 .hidden{display:none!important}
 code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;border-radius:7px}
 .version{display:inline-block;margin-top:6px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#201600;font-weight:900;font-size:.95rem;border-radius:999px;padding:4px 16px}
-#menuOverlay{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.68)}
-#menuDrawer{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(88vw,360px);background:linear-gradient(180deg,#0a1f4d,#050914);border-inline-end:2px solid var(--line);padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));overflow:auto;transform:translateX(105%);transition:transform .25s ease;box-shadow:0 0 50px rgba(0,0,0,.65)}
-#menuOverlay.open #menuDrawer{transform:translateX(0)}
-.menu-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-.menu-head b{font-size:1.4rem;color:var(--gold2)}
-#closeMenuBtn{width:56px;height:56px;border-radius:16px;border:2px solid var(--gold);background:transparent;color:var(--gold2);font-size:1.6rem;font-weight:900;cursor:pointer}
-.menu-item{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:74px;margin:10px 0;padding:14px 16px;border-radius:18px;border:2px solid rgba(217,169,44,.35);background:rgba(255,255,255,.045);color:var(--text);font:inherit;font-size:1.25rem;font-weight:900;text-align:start;cursor:pointer}
-.menu-item .menu-icon{font-size:1.8rem}
-.menu-item.active{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#201600;border-color:var(--gold)}
-.menu-badge{margin-inline-start:auto;background:#e5484d;color:#fff;border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem;padding:0 10px}
-.menu-foot{margin-top:22px;display:grid;gap:12px}
+
+/* ===== القائمة بحال الكبار: زرقاء كاملة الشاشة ===== */
+.royal-menu{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;background:linear-gradient(160deg,#0626e8 0%,#0218c4 45%,#010d7d 100%);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));overflow:auto}
+.royal-menu.open{display:flex;animation:menuIn .25s ease}
+@keyframes menuIn{from{opacity:0}to{opacity:1}}
+.royal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 22px;border-bottom:1px solid rgba(255,255,255,.22)}
+.royal-head b{font-size:1.55rem;font-weight:900}
+.royal-close{width:58px;height:58px;border:0;background:transparent;color:#fff;font-size:2.1rem;line-height:1;cursor:pointer;border-radius:50%}
+.royal-close:active{background:rgba(255,255,255,.15)}
+.royal-items{display:flex;flex-direction:column;gap:6px;padding:26px 0 10px}
+.royal-item{display:flex;align-items:center;gap:16px;width:100%;min-height:76px;padding:14px 22px;border:0;border-radius:22px;background:transparent;color:#fff;font:inherit;font-size:1.45rem;font-weight:800;text-align:start;cursor:pointer;text-decoration:none}
+.royal-item .ric{font-size:1.9rem;line-height:1}
+.royal-item .chev{margin-inline-start:auto;font-size:1.7rem;font-weight:400;opacity:.95}
+.royal-item.active{background:rgba(140,170,255,.34);color:#ffd83d}
+.royal-item.active .chev{color:#ffd83d}
+.royal-item:active{background:rgba(140,170,255,.28)}
+.royal-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.22);padding-top:20px}
+.royal-foot b{font-size:1.25rem}
+.royal-social{display:flex;gap:12px;margin-top:14px}
+.royal-social a,.royal-social button{display:inline-flex;align-items:center;justify-content:center;min-width:62px;height:62px;padding:0 16px;border-radius:16px;background:rgba(140,170,255,.30);color:#fff;font-size:1.6rem;border:0;cursor:pointer;text-decoration:none;font-family:inherit;font-weight:900}
+#menuOverlay{position:fixed;inset:0;z-index:200}
+#menuDrawer{position:absolute;inset:0}
+.menu-badge{background:#e5484d;color:#fff;border-radius:999px;min-width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:900;padding:0 12px}
+.royal-item .menu-badge{margin-inline-start:auto}
+.royal-item .menu-badge+.chev{margin-inline-start:0}
+.royal-foot .btn{width:100%;margin-top:12px;background:rgba(140,170,255,.30);border-color:rgba(255,255,255,.5);color:#fff}
+.royal-foot .btn.danger{background:transparent;border-color:rgba(255,170,170,.7);color:#ffd7d7}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -69,20 +85,22 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 <div class="head-titles">
 <div class="head-assoc">⚽ جمعية شباب هيركوليس لكرة القدم</div>
 <h1 id="currentTitle">إدارة هيركوليس</h1>
-<span class="version">✨ النسخة الجديدة — موقع كبير</span>
+<span class="version">✨ النسخة الجديدة — القائمة بحال الكبار</span>
 </div>
 </header>
 
 <div id="menuOverlay" class="hidden">
-<nav id="menuDrawer" aria-label="قائمة واجهات الإدارة" aria-hidden="true">
-<div class="menu-head"><b>شنو بغيتي؟</b><button id="closeMenuBtn" type="button" aria-label="سد القائمة">✖</button></div>
-<button class="menu-item active" type="button" data-open="registerSection" aria-current="page"><span class="menu-icon">📝</span><span>تسجيل اللاعبين</span><span class="menu-badge hidden" id="pendingCount">0</span></button>
-<button class="menu-item" type="button" data-open="paymentsSection"><span class="menu-icon">💰</span><span>شكون خلّص / شكون لا</span><span class="menu-badge hidden" id="unpaidCount">0</span></button>
-<button class="menu-item" type="button" data-open="countsSection"><span class="menu-icon">👥</span><span>شحال من واحد فالجمعية</span></button>
-<button class="menu-item" type="button" data-open="financeSection"><span class="menu-icon">💵</span><span>الأمور المالية</span></button>
-<button class="menu-item" type="button" data-open="scheduleSection"><span class="menu-icon">📅</span><span>التدريب والمباريات</span></button>
-<button class="menu-item" type="button" data-open="settingsSection"><span class="menu-icon">⚙️</span><span>الإعدادات</span></button>
-<div class="menu-foot">
+<nav id="menuDrawer" class="royal-menu" aria-label="قائمة واجهات الإدارة" aria-hidden="true">
+<div class="royal-head"><b>القائمة</b><button class="royal-close" id="closeMenuBtn" type="button" aria-label="سد القائمة">✕</button></div>
+<div class="royal-items">
+<button class="royal-item menu-item active" type="button" data-open="registerSection" aria-current="page"><span class="ric">📝</span><span>تسجيل اللاعبين</span><span class="menu-badge hidden" id="pendingCount">0</span><span class="chev">⌄</span></button>
+<button class="royal-item menu-item" type="button" data-open="paymentsSection"><span class="ric">💰</span><span>شكون خلّص / شكون لا</span><span class="menu-badge hidden" id="unpaidCount">0</span><span class="chev">⌄</span></button>
+<button class="royal-item menu-item" type="button" data-open="countsSection"><span class="ric">👥</span><span>شحال من واحد فالجمعية</span><span class="chev">⌄</span></button>
+<button class="royal-item menu-item" type="button" data-open="financeSection"><span class="ric">💵</span><span>الأمور المالية</span><span class="chev">⌄</span></button>
+<button class="royal-item menu-item" type="button" data-open="scheduleSection"><span class="ric">📅</span><span>التدريب والمباريات</span><span class="chev">⌄</span></button>
+<button class="royal-item menu-item" type="button" data-open="settingsSection"><span class="ric">⚙️</span><span>الإعدادات</span><span class="chev">⌄</span></button>
+</div>
+<div class="royal-foot">
 <a class="btn big" href="index.html">🌐 الموقع العمومي</a>
 <button id="signOutBtn" class="btn danger big hidden" type="button">تسجيل الخروج</button>
 </div>
@@ -298,17 +316,18 @@ const TITLES={registerSection:"📝 تسجيل اللاعبين",paymentsSection
 function openMenu(){
   const overlay=$("menuOverlay");
   overlay.classList.remove("hidden");
-  void overlay.offsetWidth;
-  overlay.classList.add("open");
+  $("menuDrawer").classList.add("open");
   $("menuDrawer").setAttribute("aria-hidden","false");
   $("menuBtn").setAttribute("aria-expanded","true");
+  document.body.style.overflow="hidden";
 }
 function closeMenu(){
   const overlay=$("menuOverlay");
-  overlay.classList.remove("open");
+  $("menuDrawer").classList.remove("open");
   overlay.classList.add("hidden");
   $("menuDrawer").setAttribute("aria-hidden","true");
   $("menuBtn").setAttribute("aria-expanded","false");
+  document.body.style.overflow="";
 }
 function openSection(id){
   SECTIONS.forEach(x=>$(x).classList.toggle("hidden",x!==id));

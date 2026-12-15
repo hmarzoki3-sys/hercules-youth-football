@@ -45,11 +45,12 @@ end;
 $$;
 
 -- ============================================================
--- الإعدادات: المبالغ كيضبطها المدير، ما كاين حتى مبلغ مفترض
+-- الإعدادات: المبالغ اللي ضبطها المدير (100 شهري / 50 انخراط / 50 لصورنص)
 -- ============================================================
 create table if not exists public.settings (
   id integer primary key check (id = 1),
   monthly_fee numeric(10,2) check (monthly_fee is null or monthly_fee >= 0),
+  joining_fee numeric(10,2) check (joining_fee is null or joining_fee >= 0),
   insurance_fee numeric(10,2) check (insurance_fee is null or insurance_fee >= 0),
   currency text not null default 'MAD',
   season text,
@@ -58,7 +59,8 @@ create table if not exists public.settings (
   updated_at timestamptz not null default now()
 );
 
-insert into public.settings (id) values (1)
+insert into public.settings (id, monthly_fee, joining_fee, insurance_fee)
+values (1, 100, 50, 50)
 on conflict (id) do nothing;
 
 -- ============================================================
@@ -102,13 +104,13 @@ create table if not exists public.players (
 );
 
 -- ============================================================
--- الأداء: الاشتراك الشهري + لصورنص
--- period: للشهري بصيغة YYYY-MM، وللصورنص اسم الموسم مثلا 2026-2027
+-- الأداء: الاشتراك الشهري + الانخراط + لصورنص
+-- period: للشهري بصيغة YYYY-MM، وللانخراط ولصورنص اسم الموسم مثلا 2026-2027 (ولا السنة)
 -- ============================================================
 create table if not exists public.payments (
   id uuid primary key default gen_random_uuid(),
   player_id uuid not null references public.players(id) on delete cascade,
-  type text not null check (type in ('monthly','insurance')),
+  type text not null check (type in ('monthly','insurance','joining')),
   period text not null check (char_length(trim(period)) between 4 and 30),
   amount numeric(10,2) not null check (amount >= 0),
   paid_at date not null default current_date,
@@ -266,6 +268,39 @@ drop policy if exists "admins manage expenses" on public.expenses;
 create policy "admins manage expenses" on public.expenses
   for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
+
+-- ============================================================
+-- الانخراط (joining) + ضبط المبالغ: 100 شهري / 50 انخراط / 50 لصورنص
+-- هاد البلوك آمن يتشغّل على قاعدة خدامة ديجا (migration)
+-- ============================================================
+alter table public.settings
+  add column if not exists joining_fee numeric(10,2)
+  check (joining_fee is null or joining_fee >= 0);
+
+-- نحيّدو أي قيد قديم على نوع الأداء (الاسم يقدر يكون متولّد تلقائياً)
+do $$
+declare c record;
+begin
+  for c in
+    select conname from pg_constraint
+    where conrelid = 'public.payments'::regclass
+      and contype = 'c'
+      and pg_get_constraintdef(oid) ilike '%type%insurance%'
+  loop
+    execute format('alter table public.payments drop constraint %I', c.conname);
+  end loop;
+end $$;
+
+alter table public.payments
+  add constraint payments_type_check
+  check (type in ('monthly','insurance','joining'));
+
+insert into public.settings (id, monthly_fee, joining_fee, insurance_fee)
+values (1, 100, 50, 50)
+on conflict (id) do update
+  set monthly_fee = 100,
+      joining_fee = 50,
+      insurance_fee = 50;
 
 -- ============================================================
 -- خطوة يدوية بعد إنشاء مستخدم الإدارة في Authentication > Users:

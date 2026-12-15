@@ -93,6 +93,7 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 <button class="btn big" type="button" data-open="registrationsSection">📥 التسجيلات الجديدة <span class="count" id="pendingCount">0</span></button>
 <button class="btn big" type="button" data-open="playersSection">👥 اللاعبون <span class="count" id="playersCount">0</span></button>
 <button class="btn big" type="button" data-open="paymentsSection">💰 شكون خلّص / مازال</button>
+<button class="btn big" type="button" data-open="incomeSection">💵 مداخيل هاد الشهر <span class="count" id="incomeCount">0 درهم</span></button>
 <button class="btn big" type="button" data-open="scheduleSection">📅 التدريب والمباريات</button>
 <button class="btn big" type="button" data-open="settingsSection">⚙️ الإعدادات</button>
 </nav>
@@ -112,16 +113,15 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 
 <form id="playerForm">
 <input type="hidden" id="playerId">
-<div class="field"><label>الاسم الكامل</label><input id="pName" required></div>
-<div class="field"><label>العمر</label><input id="pAge" type="number" min="4" max="60"></div>
+<div class="field"><label>الاسم</label><input id="pName" required></div>
 <div class="field"><label>الفئة</label><select id="pCategory"><option>الصغار</option><option>الفتيان</option><option>الشباب</option><option>الكبار</option></select></div>
-<div class="field"><label>التيليفون</label><input id="pPhone" type="tel"></div>
-<div class="field"><label>الولي</label><input id="pGuardian"></div>
+<div class="field"><label>اسم ولي الأمر</label><input id="pGuardian"></div>
+<div class="field"><label>نمرة ولي الأمر</label><input id="pPhone" type="tel"></div>
 <div class="field"><label>مازال كيلعب معانا؟</label><select id="pActive"><option value="true">نعم</option><option value="false">لا</option></select></div>
 <button class="btn primary big" type="submit">💾 حفظ اللاعب</button>
 <button class="btn big" type="button" data-close-form="playerFormWrap">إلغاء</button>
 </form></div>
-<input id="search" type="search" placeholder="🔍 قلّب بالاسم ولا التيليفون..." style="margin-top:16px">
+<input id="search" type="search" placeholder="🔍 قلّب بالاسم ولا نمرة ولي الأمر..." style="margin-top:16px">
 <select id="filterCategory" style="margin-top:12px"><option value="">جميع الفئات</option><option>الصغار</option><option>الفتيان</option><option>الشباب</option><option>الكبار</option></select>
 <input type="hidden" id="filterStatus" value="">
 <div class="chips" id="statusChips">
@@ -152,6 +152,16 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 <button class="btn big" type="button" data-close-form="paymentFormWrap">إلغاء</button>
 </form></div>
 <div id="recentPayments"></div>
+</section>
+
+<section id="incomeSection" class="hidden">
+<button class="btn back" type="button" data-back>⬅️ رجوع</button>
+<h2>💵 مداخيل هاد الشهر</h2>
+<div id="incomeSummary"></div>
+<h3 style="margin-top:24px">أداءات هاد الشهر</h3>
+<div id="incomePayments"></div>
+<h3 style="margin-top:24px">الشهور اللي فاتو</h3>
+<div id="incomePrevious"></div>
 </section>
 
 <section id="scheduleSection" class="hidden">
@@ -235,7 +245,7 @@ function show(id){
   $("signOutBtn").classList.toggle("hidden",id==="setupView"||id==="loginView"||id==="setPasswordView");
 }
 
-const SECTIONS=["homeView","registrationsSection","playersSection","paymentsSection","scheduleSection","settingsSection"];
+const SECTIONS=["homeView","registrationsSection","playersSection","paymentsSection","incomeSection","scheduleSection","settingsSection"];
 function openSection(id){
   SECTIONS.forEach(x=>$(x).classList.toggle("hidden",x!==id));
   window.scrollTo({top:0});
@@ -269,24 +279,65 @@ async function loadAll(){
   state={settings:settings.data||{},registrations:registrations.data||[],players:players.data||[],payments:payments.data||[],events:events.data||[]};
   renderAll();
 }
-function renderAll(){renderStats();renderRegistrations();renderPlayers();renderPaymentsOverview();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
+function renderAll(){renderStats();renderRegistrations();renderPlayers();renderPaymentsOverview();renderIncome();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
 function renderStats(){
   const active=state.players.filter(p=>p.active);
   const pending=state.registrations.filter(r=>r.status==="pending").length;
   const paid=active.filter(p=>playerStatus(p).monthly).length;
   const overdue=active.filter(p=>playerStatus(p).overdue).length;
-  const collected=state.payments.filter(p=>p.type==="monthly"&&p.period===periodOf()).reduce((s,p)=>s+Number(p.amount||0),0);
+  const income=incomeData();
   $("pendingCount").textContent=pending;
   $("playersCount").textContent=active.length;
-  const cards=[["👥 اللاعبون",active.length],["✅ خلّصو هاد الشهر",paid+" / "+active.length],["⏰ متأخرون",overdue]];
+  $("incomeCount").textContent=money(income.total);
+  const cards=[["👥 اللاعبون",active.length],["✅ خلّصو هاد الشهر",paid+" / "+active.length],["⏰ متأخرون",overdue],["💵 مداخيل هاد الشهر",money(income.total)]];
   $("stats").innerHTML=cards.map(c=>'<div class="card" style="margin:0;text-align:center"><div class="stat">'+esc(c[1])+'</div><p class="muted" style="margin:4px 0 0">'+esc(c[0])+"</p></div>").join("");
+}
+function incomeData(){
+  const month=periodOf();
+  const rows=state.payments.filter(p=>String(p.paid_at||"").slice(0,7)===month);
+  const sum=list=>list.reduce((s,p)=>s+Number(p.amount||0),0);
+  const monthly=rows.filter(p=>p.type==="monthly");
+  const insurance=rows.filter(p=>p.type==="insurance");
+  const players=list=>new Set(list.map(p=>p.player_id)).size;
+  return {month,rows,total:sum(rows),
+    monthly:{total:sum(monthly),players:players(monthly)},
+    insurance:{total:sum(insurance),players:players(insurance)}};
+}
+function monthLabel(month){
+  const [y,m]=month.split("-").map(Number);
+  return new Intl.DateTimeFormat("ar-MA",{month:"long",year:"numeric"}).format(new Date(y,m-1,1));
+}
+function renderIncome(){
+  const d=incomeData();
+  const names=Object.fromEntries(state.players.map(p=>[p.id,p.full_name]));
+  const card=(label,value,sub)=>'<div class="card" style="margin:0;text-align:center"><div class="stat">'+esc(value)+'</div><p class="muted" style="margin:4px 0 0">'+esc(label)+(sub?"<br>"+esc(sub):"")+"</p></div>";
+  $("incomeSummary").innerHTML='<div class="grid">'+
+    card("💵 المجموع هاد الشهر",money(d.total),"")+
+    card("الاشتراكات الشهرية",money(d.monthly.total),d.monthly.players+" لاعب")+
+    card("لصورنص",money(d.insurance.total),d.insurance.players+" لاعب")+"</div>";
+  $("incomePayments").innerHTML=d.rows.length?d.rows.map(p=>
+    '<div class="player"><div class="name">'+esc(names[p.player_id]||"لاعب")+'</div>'+
+    '<p class="muted" style="margin:4px 0">'+(p.type==="monthly"?"الاشتراك الشهري":"لصورنص")+
+    " · "+esc(money(p.amount))+" · "+esc(fmtDate(p.paid_at))+"</p></div>"
+  ).join(""):'<div class="card"><p class="muted" style="margin:0">ما كاين حتى أداء هاد الشهر دابا.</p></div>';
+  const byMonth={};
+  state.payments.forEach(p=>{
+    const month=String(p.paid_at||"").slice(0,7);
+    if(month&&month!==d.month)byMonth[month]=(byMonth[month]||0)+Number(p.amount||0);
+  });
+  const months=Object.keys(byMonth).sort().reverse();
+  $("incomePrevious").innerHTML=months.length?months.map(month=>
+    '<div class="player"><div class="name">'+esc(monthLabel(month))+'</div>'+
+    '<p class="muted" style="margin:4px 0">المجموع: <strong>'+esc(money(byMonth[month]))+"</strong></p></div>"
+  ).join(""):'<div class="card"><p class="muted" style="margin:0">ما كاين حتى شهر فات مسجّل دابا.</p></div>';
 }
 function renderRegistrations(){
   const pending=state.registrations.filter(r=>r.status==="pending");
   $("registrations").innerHTML=pending.length?pending.map(r=>
     '<div class="card"><h3>'+esc(r.full_name)+' <span class="badge warn">جديد</span></h3>'+
-    '<p class="muted">'+esc(r.category)+" · العمر "+esc(r.age)+" · "+esc(r.phone)+
-    (r.guardian_name?" · الولي: "+esc(r.guardian_name):"")+
+    '<p class="muted">'+esc(r.category)+" · العمر "+esc(r.age)+
+    (r.guardian_name?"<br>اسم ولي الأمر: "+esc(r.guardian_name):"")+
+    "<br>نمرة ولي الأمر: "+esc(r.phone)+
     "<br>توصلنا بيه: "+esc(fmtDate(r.created_at))+"</p>"+
     '<div class="actions"><button class="btn primary" data-approve="'+esc(r.id)+'">✅ قبول</button>'+
     '<button class="btn danger" data-reject="'+esc(r.id)+'">❌ رفض</button></div></div>'
@@ -315,7 +366,7 @@ function renderPlayers(){
   const q=$("search").value.trim().toLowerCase(),cat=$("filterCategory").value,f=$("filterStatus").value;
   const rows=state.players.filter(p=>{
     const s=playerStatus(p);
-    if(q&&!(p.full_name+" "+(p.phone||"")).toLowerCase().includes(q))return false;
+    if(q&&!(p.full_name+" "+(p.guardian_name||"")+" "+(p.phone||"")).toLowerCase().includes(q))return false;
     if(cat&&p.category!==cat)return false;
     if(f==="paid"&&!s.monthly)return false;
     if(f==="unpaid"&&s.monthly)return false;
@@ -326,7 +377,9 @@ function renderPlayers(){
   $("playersBody").innerHTML=rows.length?rows.map(p=>{
     const s=playerStatus(p);
     return '<div class="player"><div class="name">'+esc(p.full_name)+'</div>'+
-    '<p class="muted" style="margin:4px 0">'+esc(p.category)+(p.phone?" · 📞 "+esc(p.phone):"")+(p.active?"":" · غير نشيط")+'</p>'+
+    '<p class="muted" style="margin:4px 0">'+esc(p.category)+(p.active?"":" · غير نشيط")+
+    (p.guardian_name?"<br>اسم ولي الأمر: "+esc(p.guardian_name):"")+
+    (p.phone?"<br>نمرة ولي الأمر: 📞 "+esc(p.phone):"")+'</p>'+
     '<p style="margin:8px 0">الاشتراك: '+(s.monthly?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
     ' &nbsp;لصورنص: '+(!s.season?'<span class="badge warn">ضبط الموسم</span>':s.insurance?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+'</p>'+
     '<p class="muted" style="margin:4px 0">الاستحقاق الجاي: <strong>'+esc(fmtDate(s.nextDue))+'</strong>'+(s.overdue?' <span class="badge bad">⏰ متأخر</span>':"")+'</p>'+
@@ -361,7 +414,7 @@ function renderPaymentsOverview(){
 }
 function editPlayer(id){
   const p=state.players.find(x=>x.id===id);if(!p)return;
-  $("playerId").value=p.id;$("pName").value=p.full_name;$("pAge").value=p.age||"";$("pCategory").value=p.category;
+  $("playerId").value=p.id;$("pName").value=p.full_name;$("pCategory").value=p.category;
   $("pPhone").value=p.phone||"";$("pGuardian").value=p.guardian_name||"";
   $("pActive").value=String(p.active);
   $("playerFormTitle").textContent="تعديل: "+p.full_name;openForm("playerFormWrap");
@@ -461,10 +514,11 @@ $("payType").addEventListener("change",syncPaymentDefaults);
 
 $("playerForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const row={full_name:$("pName").value.trim(),age:$("pAge").value?Number($("pAge").value):null,
+  const row={full_name:$("pName").value.trim(),
     category:$("pCategory").value,phone:$("pPhone").value.trim()||null,guardian_name:$("pGuardian").value.trim()||null,
     active:$("pActive").value==="true"};
   const id=$("playerId").value;
+  if(!id)row.age=null;
   const {error}=id?await client.from("players").update(row).eq("id",id):await client.from("players").insert(row);
   if(error){msg(error.message);return;}
   e.target.reset();$("playerId").value="";closeForm("playerFormWrap");msg("تحفظ اللاعب ✅",true);await loadAll();

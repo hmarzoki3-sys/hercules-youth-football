@@ -152,6 +152,21 @@ input,select,textarea{min-height:50px;padding:10px 13px;border-radius:13px;font-
 button.count-card{width:100%;font:inherit;color:inherit;cursor:pointer}
 button.count-card:active{transform:scale(.98)}
 @media(max-width:640px){.cat-bar{grid-template-columns:repeat(3,1fr)}}
+
+/* ===== صورة اللاعب + حضور التدريب ===== */
+.player-head{display:flex;align-items:center;gap:11px}
+.avatar{flex:0 0 auto;width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#0a2a6b}
+.avatar-fallback{display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:var(--gold2);font-size:1.05rem;background:linear-gradient(135deg,#1448a3,#06173d)}
+.avatar.small{width:38px;height:38px;font-size:.85rem}
+.photo-pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.photo-pick .avatar{width:72px;height:72px;font-size:1.4rem}
+.photo-pick input[type=file]{flex:1;min-width:180px}
+.att-summary{font-weight:900;color:var(--gold2);font-size:1.05rem;margin:12px 0}
+.att-row .row{display:flex;gap:8px;margin-top:11px}
+.att-btn{flex:1;min-height:56px;border-radius:15px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-size:1.08rem;font-weight:900;cursor:pointer}
+.att-btn:active{transform:scale(.97)}
+.att-btn.on-present{background:rgba(98,217,154,.25);border-color:var(--ok);color:var(--ok)}
+.att-btn.on-absent{background:rgba(255,138,138,.22);border-color:var(--bad);color:var(--bad)}
 </style>
 </head>
 <body>
@@ -171,6 +186,7 @@ button.count-card:active{transform:scale(.98)}
 <div class="royal-items">
 <button class="royal-item menu-item active" type="button" data-open="registerSection" aria-current="page"><span class="ric">📝</span><span>تسجيل اللاعبين</span><span class="menu-badge hidden" id="pendingCount">0</span><span class="chev">⌄</span></button>
 <button class="royal-item menu-item" type="button" data-open="paymentsSection"><span class="ric">💰</span><span>شكون خلّص / شكون لا</span><span class="menu-badge hidden" id="unpaidCount">0</span><span class="chev">⌄</span></button>
+<button class="royal-item menu-item" type="button" data-open="attendanceSection"><span class="ric">✅</span><span>حضور التدريب</span><span class="chev">⌄</span></button>
 <button class="royal-item menu-item" type="button" data-open="countsSection"><span class="ric">👥</span><span>شحال من واحد فالجمعية</span><span class="chev">⌄</span></button>
 <button class="royal-item menu-item" type="button" data-open="financeSection"><span class="ric">💵</span><span>الأمور المالية</span><span class="chev">⌄</span></button>
 <button class="royal-item menu-item" type="button" data-open="scheduleSection"><span class="ric">📅</span><span>التدريب والمباريات</span><span class="chev">⌄</span></button>
@@ -246,6 +262,7 @@ button.count-card:active{transform:scale(.98)}
 <div class="field"><label>الفئة</label><select id="pCategory"><option>الصغار</option><option>الفتيان</option><option>الشباب</option><option>الكبار</option></select></div>
 <div class="field"><label>اسم ولي الأمر</label><input id="pGuardian"></div>
 <div class="field"><label>نمرة ولي الأمر</label><input id="pPhone" type="tel"></div>
+<div class="field"><label>📸 صورة اللاعب</label><div class="photo-pick"><span id="pPhotoPreview"><span class="avatar avatar-fallback">⚽</span></span><input id="pPhoto" type="file" accept="image/*" capture="environment" aria-label="اختار صورة اللاعب"><button class="btn danger hidden" type="button" id="pPhotoRemove">🗑️ حيّد الصورة</button></div></div>
 <div class="field"><label>مازال كيلعب معانا؟</label><select id="pActive"><option value="true">نعم</option><option value="false">لا</option></select></div>
 <button class="btn primary big" type="submit">💾 حفظ اللاعب</button>
 <button class="btn big" type="button" data-close-form="playerFormWrap">إلغاء</button>
@@ -289,6 +306,16 @@ button.count-card:active{transform:scale(.98)}
 <button class="btn big" type="button" data-close-form="paymentFormWrap">إلغاء</button>
 </form></div>
 <div id="recentPayments"></div>
+</section>
+
+<section id="attendanceSection" class="hidden">
+<h2>✅ حضور التدريب</h2>
+<div class="field"><label for="attDate">📅 نهار الحصة</label><input id="attDate" type="date"></div>
+<div class="cat-bar" id="attCatBar" role="group" aria-label="اختار فئة اللاعبين"></div>
+<input type="hidden" id="attFilterCategory" value="">
+<p class="att-summary" id="attSummary" aria-live="polite"></p>
+<button class="btn primary big" type="button" id="attAllPresent">✅ علّم الكل حاضر</button>
+<div id="attList"></div>
 </section>
 
 <section id="countsSection" class="hidden">
@@ -367,6 +394,7 @@ const $=id=>document.getElementById(id);
 const cfg=window.HERCULES_SUPABASE||{};
 const configured=Boolean(cfg.url&&cfg.anonKey&&window.supabase);
 let client=null,state={settings:{},registrations:[],players:[],payments:[],events:[],expenses:[],expensesError:null};
+let attMap={},attLoadedDate="",attError=null,pendingPhotoData=null;
 
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function msg(text,ok){const el=$("appMsg");el.textContent=text||"";el.className=ok?"success":"error";}
@@ -392,6 +420,57 @@ function whatsappLink(p){
   if(d.startsWith("0"))d="212"+d.slice(1);
   const text=encodeURIComponent("سلام، معاك جمعية شباب هيركوليس لكرة القدم ⚽ بخصوص اللاعب "+(p.full_name||""));
   return "https://wa.me/"+d+"?text="+text;
+}
+function initialsOf(name){
+  const parts=String(name||"").trim().split(/\s+/).filter(Boolean);
+  if(!parts.length)return "⚽";
+  return parts.slice(0,2).map(w=>w[0]).join("");
+}
+function avatarHTML(p,small){
+  const cls="avatar"+(small?" small":"");
+  const photo=p&&p.photo_data;
+  if(photo&&String(photo).startsWith("data:image/"))
+    return '<img class="'+cls+'" src="'+esc(photo)+'" alt="صورة '+esc(p.full_name||"اللاعب")+'">';
+  return '<span class="'+cls+' avatar-fallback" aria-hidden="true">'+esc(initialsOf(p&&p.full_name))+'</span>';
+}
+function playerHeadHTML(p){
+  return '<div class="player-head">'+avatarHTML(p)+'<div class="name">'+esc(p.full_name)+'</div></div>';
+}
+async function resizePhoto(file){
+  const MAX=300;
+  let bmp=null;
+  try{bmp=await createImageBitmap(file);}catch(e){bmp=null;}
+  if(!bmp){
+    bmp=await new Promise((resolve,reject)=>{
+      const url=URL.createObjectURL(file),img=new Image();
+      img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};
+      img.onerror=err=>{URL.revokeObjectURL(url);reject(err);};
+      img.src=url;
+    });
+  }
+  const w0=bmp.width,h0=bmp.height,scale=Math.min(1,MAX/Math.max(w0,h0));
+  let w=Math.max(1,Math.round(w0*scale)),h=Math.max(1,Math.round(h0*scale));
+  const canvas=document.createElement("canvas");
+  let quality=0.82,dataUrl="";
+  for(let i=0;i<6;i++){
+    canvas.width=w;canvas.height=h;
+    canvas.getContext("2d").drawImage(bmp,0,0,w,h);
+    dataUrl=canvas.toDataURL("image/jpeg",quality);
+    if(dataUrl.length<380000)break;
+    if(quality>0.45)quality-=0.15;
+    else{w=Math.max(1,Math.round(w*0.8));h=Math.max(1,Math.round(h*0.8));}
+  }
+  if(bmp.close)bmp.close();
+  return dataUrl;
+}
+function setPhotoPreview(dataUrl,name){
+  pendingPhotoData=dataUrl||null;
+  $("pPhotoPreview").innerHTML=avatarHTML({full_name:name||$("pName").value,photo_data:pendingPhotoData});
+  $("pPhotoRemove").classList.toggle("hidden",!pendingPhotoData);
+}
+function todayISO(){
+  const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+  return d.toISOString().slice(0,10);
 }
 function periodOf(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
 function dueDate(period){
@@ -450,10 +529,16 @@ function catBarHTML(selected,baseRows){
     allCategories(baseRows).map(c=>btn(c,c,baseRows.filter(p=>catName(p)===c).length)).join("");
 }
 function renderCategoryBars(){
-  const pb=$("playerCatBar"),yb=$("payCatBar");
+  const pb=$("playerCatBar"),yb=$("payCatBar"),ab=$("attCatBar");
   if(!pb||!yb)return;
   pb.innerHTML=catBarHTML($("filterCategory").value,state.players);
   yb.innerHTML=catBarHTML($("payFilterCategory").value,state.players.filter(p=>p.active));
+  if(ab){
+    ab.innerHTML=catBarHTML($("attFilterCategory").value,state.players.filter(p=>p.active));
+    ab.querySelectorAll("[data-cat-value]").forEach(b=>b.onclick=()=>{
+      $("attFilterCategory").value=b.dataset.catValue;renderCategoryBars();renderAttendance();
+    });
+  }
   pb.querySelectorAll("[data-cat-value]").forEach(b=>b.onclick=()=>{
     $("filterCategory").value=b.dataset.catValue;renderCategoryBars();renderPlayers();
   });
@@ -469,8 +554,8 @@ function show(id){
   if(!inApp)closeMenu();
 }
 
-const SECTIONS=["registerSection","paymentsSection","countsSection","financeSection","scheduleSection","settingsSection"];
-const TITLES={registerSection:"📝 تسجيل اللاعبين",paymentsSection:"💰 شكون خلّص / شكون لا",countsSection:"👥 شحال من واحد فالجمعية",financeSection:"💵 الأمور المالية",scheduleSection:"📅 التدريب والمباريات",settingsSection:"⚙️ الإعدادات"};
+const SECTIONS=["registerSection","paymentsSection","attendanceSection","countsSection","financeSection","scheduleSection","settingsSection"];
+const TITLES={registerSection:"📝 تسجيل اللاعبين",paymentsSection:"💰 شكون خلّص / شكون لا",attendanceSection:"✅ حضور التدريب",countsSection:"👥 شحال من واحد فالجمعية",financeSection:"💵 الأمور المالية",scheduleSection:"📅 التدريب والمباريات",settingsSection:"⚙️ الإعدادات"};
 function openMenu(){
   const overlay=$("menuOverlay");
   overlay.classList.remove("hidden");
@@ -496,6 +581,7 @@ function openSection(id){
   });
   $("currentTitle").textContent=TITLES[id]||"إدارة هيركوليس";
   window.scrollTo({top:0});
+  if(id==="attendanceSection"){renderAttendance();loadAttendance();}
 }
 $("menuBtn").onclick=openMenu;
 $("closeMenuBtn").onclick=closeMenu;
@@ -505,7 +591,13 @@ function openForm(wrapId){$(wrapId).classList.remove("hidden");$(wrapId).scrollI
 function closeForm(wrapId){$(wrapId).classList.add("hidden");}
 document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{msg("");closeMenu();openSection(b.dataset.open);});
 document.querySelectorAll("[data-close-form]").forEach(b=>b.onclick=()=>closeForm(b.dataset.closeForm));
-$("addPlayerBtn").onclick=()=>{$("playerForm").reset();$("playerId").value="";$("playerFormTitle").textContent="زيد لاعب جديد";openForm("playerFormWrap");};
+$("addPlayerBtn").onclick=()=>{$("playerForm").reset();$("playerId").value="";setPhotoPreview(null,"");$("playerFormTitle").textContent="زيد لاعب جديد";openForm("playerFormWrap");};
+$("pPhoto").addEventListener("change",async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  try{setPhotoPreview(await resizePhoto(file));msg("تزادت الصورة 📸 ما تنساش تحفظ اللاعب.",true);}
+  catch(err){msg("ما قدرناش نقراو هاد الصورة، جرّب صورة أخرى.");}
+});
+$("pPhotoRemove").onclick=()=>{$("pPhoto").value="";setPhotoPreview(null);};
 $("addPaymentBtn").onclick=()=>{syncPaymentDefaults();openForm("paymentFormWrap");};
 $("addEventBtn").onclick=()=>{$("eventForm").reset();$("eventId").value="";$("eventFormTitle").textContent="زيد حصة / مباراة";openForm("eventFormWrap");};
 $("addExpenseBtn").onclick=()=>{$("expenseForm").reset();$("expDate").value=new Date().toISOString().slice(0,10);openForm("expenseFormWrap");};
@@ -536,7 +628,7 @@ async function loadAll(){
     expenses:expensesRes.error?[]:(expensesRes.data||[]),expensesError:expensesRes.error?expensesRes.error.message:null};
   renderAll();
 }
-function renderAll(){renderCategoryBars();renderBadges();renderRegistrations();renderSearchResults();renderPlayers();renderPaymentsOverview();renderCounts();renderIncome();renderExpenses();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
+function renderAll(){renderCategoryBars();renderAttendance();renderBadges();renderRegistrations();renderSearchResults();renderPlayers();renderPaymentsOverview();renderCounts();renderIncome();renderExpenses();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
 function renderBadges(){
   const active=state.players.filter(p=>p.active);
   const pending=state.registrations.filter(r=>r.status==="pending").length;
@@ -568,6 +660,7 @@ function monthLabel(month){
 function renderIncome(){
   const d=incomeData();
   const names=Object.fromEntries(state.players.map(p=>[p.id,p.full_name]));
+  const byId=Object.fromEntries(state.players.map(p=>[p.id,p]));
   const card=(label,value,sub)=>'<div class="card" style="margin:0;text-align:center"><div class="stat">'+esc(value)+'</div><p class="muted" style="margin:4px 0 0">'+esc(label)+(sub?"<br>"+esc(sub):"")+"</p></div>";
   $("incomeSummary").innerHTML='<div class="grid">'+
     card("مداخيل الاشتراكات",money(d.monthly.total),d.monthly.players+" لاعب")+
@@ -578,7 +671,7 @@ function renderIncome(){
     card("✅ شحال بقى",money(d.remaining),"المداخيل − المصاريف")+"</div>"+
     (state.expensesError?'<div class="card"><p class="muted" style="margin:0">المصاريف مازال ما مفعّلاش: خاص جدول المصاريف يتزاد في قاعدة البيانات (supabase/schema.sql). المداخيل خدامة عادي.</p></div>':"");
   $("incomePayments").innerHTML=d.rows.length?d.rows.map(p=>
-    '<div class="player"><div class="name">'+esc(names[p.player_id]||"لاعب")+'</div>'+
+    '<div class="player"><div class="player-head">'+avatarHTML(byId[p.player_id]||{full_name:names[p.player_id]},true)+'<div class="name">'+esc(names[p.player_id]||"لاعب")+'</div></div>'+
     '<p class="muted" style="margin:4px 0">'+payTypeLabel(p.type)+
     " · "+esc(money(p.amount))+" · "+esc(fmtDate(p.paid_at))+"</p></div>"
   ).join(""):'<div class="card"><p class="muted" style="margin:0">ما كاين حتى أداء هاد الشهر دابا.</p></div>';
@@ -682,7 +775,7 @@ function renderSearchResults(){
   box.classList.remove("hidden");
   box.innerHTML=rows.length?'<p class="search-count">لقينا '+rows.length+' لاعب 👇</p>'+groupedByCategory(rows,p=>{
     const s=playerStatus(p),wa=whatsappLink(p);
-    return '<div class="player"><div class="name">'+esc(p.full_name)+'</div>'+
+    return '<div class="player">'+playerHeadHTML(p)+
     '<p class="muted" style="margin:4px 0">'+esc(p.category)+(p.active?"":" · غير نشيط")+
     (p.guardian_name?"<br>اسم ولي الأمر: "+esc(p.guardian_name):"")+
     (p.phone?"<br>نمرة ولي الأمر: 📞 "+esc(p.phone):"")+'</p>'+
@@ -709,7 +802,7 @@ function renderPlayers(){
     ?'<div class="card"><p class="muted" style="margin:0">ما لقينا حتى لاعب بهاد الاسم</p></div>'
     :groupedByCategory(rows,p=>{
     const s=playerStatus(p);
-    return '<div class="player"><div class="name">'+esc(p.full_name)+'</div>'+
+    return '<div class="player">'+playerHeadHTML(p)+
     '<p class="muted" style="margin:4px 0">'+esc(p.category)+(p.active?"":" · غير نشيط")+
     (p.guardian_name?"<br>اسم ولي الأمر: "+esc(p.guardian_name):"")+
     (p.phone?"<br>نمرة ولي الأمر: 📞 "+esc(p.phone):"")+'</p>'+
@@ -744,7 +837,7 @@ function renderPaymentsOverview(){
   const overdue=active.filter(p=>playerStatus(p).overdue);
   const joiningUnpaid=active.filter(p=>!playerStatus(p).joining);
   const line=p=>{const s=playerStatus(p);
-    return '<div class="player"><div class="name">'+esc(p.full_name)+'</div>'+
+    return '<div class="player">'+playerHeadHTML(p)+
     '<p class="muted" style="margin:4px 0">'+esc(p.category)+' · الاستحقاق: '+esc(fmtDate(s.nextDue))+(s.overdue?' <span class="badge bad">⏰ متأخر</span>':"")+'</p>'+
     '<p style="margin:8px 0">الاشتراك: '+(s.monthly?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
     ' &nbsp;الانخراط: '+(s.joining?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
@@ -752,7 +845,7 @@ function renderPaymentsOverview(){
     (s.monthly?'<span class="badge ok">خلّص هاد الشهر ✅</span>'
       :'<div class="row"><button class="btn primary" data-pay="'+esc(p.id)+'" data-pay-type="monthly">💰 سجّل أنه خلّص</button></div>')+'</div>';};
   const joiningLine=p=>{const s=playerStatus(p);
-    return '<div class="player"><div class="name">'+esc(p.full_name)+'</div>'+
+    return '<div class="player">'+playerHeadHTML(p)+
     '<p class="muted" style="margin:4px 0">'+esc(p.category)+'</p>'+
     '<p style="margin:8px 0">الانخراط: <span class="badge bad">مازال ❌</span></p>'+
     '<div class="row"><button class="btn primary" data-pay="'+esc(p.id)+'" data-pay-type="joining">🤝 سجّل الانخراط</button></div></div>';};
@@ -771,11 +864,79 @@ function renderPaymentsOverview(){
     '<div class="card"><p class="muted" style="margin:0">ما كاين حتى لاعب فهاد الفئة</p></div>');
   bindPayButtons();
 }
+async function loadAttendance(){
+  const date=$("attDate").value||todayISO();
+  $("attDate").value=date;
+  if(!client)return;
+  const {data,error}=await client.from("attendance").select("*").eq("session_date",date);
+  if(error){
+    attError="حضور التدريب مازال ما مفعّلش: خاص جدول الحضور يتزاد في قاعدة البيانات أولاً.";
+    attMap={};attLoadedDate=date;renderAttendance();return;
+  }
+  attError=null;attMap={};
+  (data||[]).forEach(r=>{attMap[r.player_id]=r.present===true;});
+  attLoadedDate=date;renderAttendance();
+}
+function attendanceRows(){
+  const cat=$("attFilterCategory").value;
+  const active=state.players.filter(p=>p.active);
+  return cat?active.filter(p=>catName(p)===cat):active;
+}
+function renderAttendance(){
+  const list=$("attList");if(!list)return;
+  if(!$("attDate").value)$("attDate").value=todayISO();
+  const rows=attendanceRows();
+  const present=rows.filter(p=>attMap[p.id]===true).length;
+  const absent=rows.filter(p=>attMap[p.id]===false).length;
+  $("attSummary").textContent="✅ حضرو "+present+" · ❌ غابو "+absent+" · ⏳ مازال ما تعلّموش "+(rows.length-present-absent);
+  if(attError){
+    list.innerHTML='<div class="card"><p class="muted" style="margin:0">'+esc(attError)+'</p></div>';
+    return;
+  }
+  const cat=$("attFilterCategory").value;
+  list.innerHTML=rows.length||cat?groupedByCategory(rows,p=>{
+    const v=attMap[p.id];
+    return '<div class="player att-row">'+playerHeadHTML(p)+
+    '<p class="muted" style="margin:4px 0">'+esc(p.category)+'</p>'+
+    '<div class="row"><button class="att-btn'+(v===true?" on-present":"")+'" type="button" data-att-present="'+esc(p.id)+'" aria-pressed="'+(v===true)+'">حاضر ✅</button>'+
+    '<button class="att-btn'+(v===false?" on-absent":"")+'" type="button" data-att-absent="'+esc(p.id)+'" aria-pressed="'+(v===false)+'">غائب ❌</button></div></div>';
+  },{selected:cat,showEmpty:true,categorySource:state.players.filter(p=>p.active)})
+  :'<div class="card"><p class="muted" style="margin:0">ما كاين حتى لاعب دابا. زيد اللاعبين من بلاصة تسجيل اللاعبين.</p></div>';
+  list.querySelectorAll("[data-att-present]").forEach(b=>b.onclick=()=>setAttendance(b.dataset.attPresent,true));
+  list.querySelectorAll("[data-att-absent]").forEach(b=>b.onclick=()=>setAttendance(b.dataset.attAbsent,false));
+}
+async function setAttendance(playerId,present){
+  const date=$("attDate").value||todayISO();
+  const prev=attMap[playerId];
+  attMap[playerId]=present;renderAttendance();
+  const {error}=await client.from("attendance")
+    .upsert({player_id:playerId,session_date:date,present},{onConflict:"player_id,session_date"});
+  if(error){
+    if(prev===undefined)delete attMap[playerId];else attMap[playerId]=prev;
+    renderAttendance();
+    msg("ما تسجّلش الحضور، عاود المحاولة: "+error.message);
+  }
+}
+async function markAllPresent(){
+  const date=$("attDate").value||todayISO();
+  const rows=attendanceRows();if(!rows.length)return;
+  const prev={...attMap};
+  rows.forEach(p=>{attMap[p.id]=true;});
+  renderAttendance();
+  const payload=rows.map(p=>({player_id:p.id,session_date:date,present:true}));
+  const {error}=await client.from("attendance").upsert(payload,{onConflict:"player_id,session_date"});
+  if(error){
+    attMap=prev;renderAttendance();
+    msg("ما تسجّلش الحضور، عاود المحاولة: "+error.message);return;
+  }
+  msg("تعلّمو الكل حاضرين ✅",true);
+}
 function editPlayer(id){
   const p=state.players.find(x=>x.id===id);if(!p)return;
   $("playerId").value=p.id;$("pName").value=p.full_name;$("pCategory").value=p.category;
   $("pPhone").value=p.phone||"";$("pGuardian").value=p.guardian_name||"";
   $("pActive").value=String(p.active);
+  $("pPhoto").value="";setPhotoPreview(p.photo_data||null,p.full_name);
   $("playerFormTitle").textContent="تعديل: "+p.full_name;openForm("playerFormWrap");
 }
 async function deletePlayer(id){
@@ -804,9 +965,10 @@ function syncPaymentDefaults(){
 }
 function renderRecentPayments(){
   const names=Object.fromEntries(state.players.map(p=>[p.id,p.full_name]));
+  const byId=Object.fromEntries(state.players.map(p=>[p.id,p]));
   const rows=state.payments.slice(0,15);
   $("recentPayments").innerHTML=rows.length?"<h3 style='margin-top:22px'>آخر الأداءات</h3>"+rows.map(p=>
-    '<p class="muted">'+esc(names[p.player_id]||"لاعب")+" · "+payTypeLabel(p.type)+
+    '<p class="muted">'+avatarHTML(byId[p.player_id]||{full_name:names[p.player_id]},true)+" "+esc(names[p.player_id]||"لاعب")+" · "+payTypeLabel(p.type)+
     " · "+esc(p.period)+" · "+esc(money(p.amount))+" · "+esc(fmtDate(p.paid_at))+
     ' <button class="btn danger" data-delete-payment="'+esc(p.id)+'">حذف</button></p>'
   ).join(""):"";
@@ -890,6 +1052,9 @@ function onSearch(){renderSearchResults();renderPlayers();renderPaymentsOverview
 $("search").addEventListener("input",onSearch);
 $("search").addEventListener("keydown",e=>{if(e.key==="Escape"){$("search").value="";onSearch();}});
 $("searchClear").onclick=()=>{$("search").value="";onSearch();$("search").focus();};
+$("attDate").value=todayISO();
+$("attDate").addEventListener("change",loadAttendance);
+$("attAllPresent").onclick=markAllPresent;
 function syncStickTop(){const h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--stickTop",(h.offsetHeight+8)+"px");}
 window.addEventListener("resize",syncStickTop);syncStickTop();
 $("payType").addEventListener("change",syncPaymentDefaults);
@@ -898,12 +1063,12 @@ $("playerForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const row={full_name:$("pName").value.trim(),
     category:$("pCategory").value,phone:$("pPhone").value.trim()||null,guardian_name:$("pGuardian").value.trim()||null,
-    active:$("pActive").value==="true"};
+    active:$("pActive").value==="true",photo_data:pendingPhotoData};
   const id=$("playerId").value;
   if(!id)row.age=null;
   const {error}=id?await client.from("players").update(row).eq("id",id):await client.from("players").insert(row);
   if(error){msg(error.message);return;}
-  e.target.reset();$("playerId").value="";closeForm("playerFormWrap");msg("تحفظ اللاعب ✅",true);await loadAll();
+  e.target.reset();$("playerId").value="";setPhotoPreview(null,"");closeForm("playerFormWrap");msg("تحفظ اللاعب ✅",true);await loadAll();
 });
 $("paymentForm").addEventListener("submit",async e=>{
   e.preventDefault();

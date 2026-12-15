@@ -141,7 +141,15 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 <div class="field"><label>نهار الاستحقاق الشهري</label><input id="sDueDay" type="number" min="1" max="28" value="1"></div>
 <div class="field"><label>تاريخ استحقاق لصورنص</label><input id="sInsuranceDue" type="date"></div>
 <div class="field" style="justify-content:end"><button class="btn primary" type="submit">حفظ الإعدادات</button></div>
-</form></section>
+</form>
+<h3 style="margin-top:24px">كلمة سر الإدارة</h3>
+<p class="muted">إلا دخلتي من رابط الإيميل وبغيتي تصايب ولا تبدّل كلمة السر، دخلها هنا.</p>
+<form id="changePasswordForm">
+<div class="field"><label>كلمة السر الجديدة</label><input id="changePassword" type="password" required minlength="8" autocomplete="new-password"></div>
+<div class="field"><label>عاود كلمة السر</label><input id="changePassword2" type="password" required minlength="8" autocomplete="new-password"></div>
+<div class="field" style="justify-content:end"><button class="btn primary" type="submit">حفظ كلمة السر</button></div>
+</form>
+</section>
 </main>
 </div>
 
@@ -413,6 +421,13 @@ $("settingsForm").addEventListener("submit",async e=>{
   msg("تحفظات الإعدادات.",true);await loadAll();
 });
 
+$("changePasswordForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if($("changePassword").value!==$("changePassword2").value){msg("كلمتا السر ما متطابقينش.");return;}
+  const {error}=await client.auth.updateUser({password:$("changePassword").value});
+  if(error){msg(error.message);return;}
+  e.target.reset();msg("تحفظات كلمة سر الإدارة. تقدر تدخل بيها من بعد مع الإيميل ديالك.",true);
+});
 if(!configured){show("setupView");}
 else{
   client=window.supabase.createClient(cfg.url,cfg.anonKey);

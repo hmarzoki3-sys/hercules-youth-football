@@ -9,10 +9,10 @@
 :root{--blue:#062b6f;--gold:#d9a92c;--gold2:#f3cd62;--dark:#050914;--card:#0c1730;--text:#f7f9ff;--muted:#c3d0ee;--bad:#ff8a8a;--ok:#62d99a}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:18px;line-height:1.6;background:radial-gradient(700px 420px at 85% -10%,#1448a3 0,transparent 60%),linear-gradient(180deg,#04122e,#050914);color:var(--text)}
-.wrap{width:min(720px,94%);margin:auto;padding:18px 0 60px}
+.wrap{width:min(720px,94%);margin:auto;padding:18px 0 calc(120px + env(safe-area-inset-bottom))}
 a{color:var(--gold2)}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid rgba(217,169,44,.35);padding-bottom:14px;margin-bottom:16px}
-h1{margin:0;font-size:1.6rem}h2{margin:0 0 14px;font-size:1.5rem;color:var(--gold2)}h3{margin:0 0 8px;font-size:1.2rem}
+h1{margin:0;font-size:1.6rem}h2{margin:0 0 16px;font-size:1.8rem;color:var(--gold2)}h3{margin:0 0 8px;font-size:1.2rem}
 .muted{color:var(--muted)}
 .card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(217,169,44,.35);border-radius:20px;padding:18px;margin:14px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -25,10 +25,7 @@ input,select,textarea{width:100%;min-height:56px;padding:14px;border-radius:14px
 .btn.danger{border-color:var(--bad);color:var(--bad)}
 .btn.big{width:100%;min-height:72px;font-size:1.3rem;border-radius:20px}
 .btn:active{transform:scale(.98)}
-.menu{display:grid;gap:14px;margin-top:16px}
-.menu .btn{justify-content:flex-start;background:var(--card);color:var(--text);border-color:rgba(217,169,44,.5)}
 .count{margin-inline-start:auto;background:var(--gold);color:#201600;border-radius:999px;min-width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;padding:0 10px}
-.back{margin-bottom:14px}
 .badge{display:inline-block;padding:5px 14px;border-radius:999px;font-weight:900;font-size:1rem}
 .ok{background:rgba(98,217,154,.18);color:var(--ok)}.bad{background:rgba(255,138,138,.18);color:var(--bad)}.warn{background:rgba(243,205,98,.18);color:var(--gold2)}
 .chips{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
@@ -43,13 +40,19 @@ input,select,textarea{width:100%;min-height:56px;padding:14px;border-radius:14px
 .error{color:var(--bad)}.success{color:var(--ok)}
 .hidden{display:none!important}
 code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;border-radius:7px}
+.version{display:inline-block;margin-top:6px;background:var(--gold);color:#201600;font-weight:900;font-size:.95rem;border-radius:999px;padding:3px 14px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;background:rgba(5,9,20,.97);border-top:2px solid rgba(217,169,44,.55);padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+.tab{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;padding:8px 2px;border:0;border-radius:14px;background:transparent;color:var(--muted);font:inherit;font-size:.95rem;font-weight:900;cursor:pointer}
+.tab .tab-icon{font-size:1.6rem;line-height:1.1}
+.tab.active{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#201600}
+.tab-badge{position:absolute;top:2px;inset-inline-end:8px;background:#e5484d;color:#fff;border-radius:999px;min-width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:.9rem;padding:0 7px}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-<div><h1>⚽ إدارة هيركوليس</h1></div>
+<div><h1>⚽ إدارة هيركوليس</h1><span class="version">✨ النسخة الجديدة — الخانات لتحت</span></div>
 <div><a href="index.html">الموقع العمومي</a> <button id="signOutBtn" class="btn small hidden" type="button">تسجيل الخروج</button></div>
 </header>
 
@@ -87,23 +90,7 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 <main id="appView" class="hidden">
 <p id="appMsg" aria-live="polite"></p>
 
-<div id="homeView">
-<div class="grid" id="stats"></div>
-<nav class="menu">
-<button class="btn big" type="button" data-open="registerSection">📝 تسجيل اللاعبين <span class="count" id="pendingCount">0</span></button>
-<button class="btn big" type="button" data-open="paymentsSection">💰 شكون خلّص / شكون لا <span class="count" id="paidCount">0</span></button>
-<button class="btn big" type="button" data-open="countsSection">👥 شحال من واحد فالجمعية <span class="count" id="playersCount">0</span></button>
-<button class="btn big" type="button" data-open="financeSection">💵 الأمور المالية <span class="count" id="incomeCount">0 درهم</span></button>
-</nav>
-<div class="grid" style="margin-top:14px">
-<button class="btn" type="button" data-open="scheduleSection">📅 التدريب والمباريات</button>
-<button class="btn" type="button" data-open="settingsSection">⚙️ الإعدادات</button>
-</div>
-</div>
-
-
-<section id="registerSection" class="hidden">
-<button class="btn back" type="button" data-back>⬅️ رجوع</button>
+<section id="registerSection">
 <h2>📝 تسجيل اللاعبين</h2>
 <h3>📥 طلبات التسجيل الجديدة</h3>
 <div id="registrations"></div>
@@ -136,7 +123,6 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 </section>
 
 <section id="paymentsSection" class="hidden">
-<button class="btn back" type="button" data-back>⬅️ رجوع</button>
 <h2>💰 شكون خلّص / شكون لا</h2>
 <input type="hidden" id="payFilterStatus" value="">
 <div class="chips" id="payStatusChips">
@@ -163,13 +149,11 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 </section>
 
 <section id="countsSection" class="hidden">
-<button class="btn back" type="button" data-back>⬅️ رجوع</button>
 <h2>👥 شحال من واحد فالجمعية</h2>
 <div id="countsSummary"></div>
 </section>
 
 <section id="financeSection" class="hidden">
-<button class="btn back" type="button" data-back>⬅️ رجوع</button>
 <h2>💵 الأمور المالية</h2>
 <p class="muted" style="margin-top:0">هاد الشهر</p>
 <div id="incomeSummary"></div>
@@ -192,7 +176,6 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 </section>
 
 <section id="scheduleSection" class="hidden">
-<button class="btn back" type="button" data-back>⬅️ رجوع</button>
 <h2>📅 التدريب والمباريات</h2>
 <button class="btn primary big" type="button" id="addEventBtn">➕ زيد حصة / مباراة</button>
 <div class="card hidden" id="eventFormWrap">
@@ -211,7 +194,6 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 </section>
 
 <section id="settingsSection" class="hidden">
-<button class="btn back" type="button" data-back>⬅️ رجوع</button>
 <h2>⚙️ الإعدادات</h2>
 <div class="card">
 <form id="settingsForm">
@@ -231,6 +213,14 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 </form>
 </div>
 </section>
+<nav class="tabbar" aria-label="واجهات الإدارة">
+<button class="tab active" type="button" data-open="registerSection" aria-current="page"><span class="tab-icon">📝</span><span>التسجيل</span><span class="tab-badge hidden" id="pendingCount">0</span></button>
+<button class="tab" type="button" data-open="paymentsSection"><span class="tab-icon">💰</span><span>الخلاص</span><span class="tab-badge hidden" id="unpaidCount">0</span></button>
+<button class="tab" type="button" data-open="countsSection"><span class="tab-icon">👥</span><span>العدد</span></button>
+<button class="tab" type="button" data-open="financeSection"><span class="tab-icon">💵</span><span>المالية</span></button>
+<button class="tab" type="button" data-open="scheduleSection"><span class="tab-icon">📅</span><span>الجدول</span></button>
+<button class="tab" type="button" data-open="settingsSection"><span class="tab-icon">⚙️</span><span>الإعدادات</span></button>
+</nav>
 </main>
 </div>
 
@@ -272,15 +262,19 @@ function show(id){
   $("signOutBtn").classList.toggle("hidden",id==="setupView"||id==="loginView"||id==="setPasswordView");
 }
 
-const SECTIONS=["homeView","registerSection","paymentsSection","countsSection","financeSection","scheduleSection","settingsSection"];
+const SECTIONS=["registerSection","paymentsSection","countsSection","financeSection","scheduleSection","settingsSection"];
 function openSection(id){
   SECTIONS.forEach(x=>$(x).classList.toggle("hidden",x!==id));
+  document.querySelectorAll(".tabbar .tab").forEach(b=>{
+    const on=b.dataset.open===id;
+    b.classList.toggle("active",on);
+    if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+  });
   window.scrollTo({top:0});
 }
 function openForm(wrapId){$(wrapId).classList.remove("hidden");$(wrapId).scrollIntoView({behavior:"smooth"});}
 function closeForm(wrapId){$(wrapId).classList.add("hidden");}
 document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{msg("");openSection(b.dataset.open);});
-document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{msg("");openSection("homeView");});
 document.querySelectorAll("[data-close-form]").forEach(b=>b.onclick=()=>closeForm(b.dataset.closeForm));
 $("addPlayerBtn").onclick=()=>{$("playerForm").reset();$("playerId").value="";$("playerFormTitle").textContent="زيد لاعب جديد";openForm("playerFormWrap");};
 $("addPaymentBtn").onclick=()=>{syncPaymentDefaults();openForm("paymentFormWrap");};
@@ -313,19 +307,15 @@ async function loadAll(){
     expenses:expensesRes.error?[]:(expensesRes.data||[]),expensesError:expensesRes.error?expensesRes.error.message:null};
   renderAll();
 }
-function renderAll(){renderStats();renderRegistrations();renderPlayers();renderPaymentsOverview();renderCounts();renderIncome();renderExpenses();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
-function renderStats(){
+function renderAll(){renderBadges();renderRegistrations();renderPlayers();renderPaymentsOverview();renderCounts();renderIncome();renderExpenses();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
+function renderBadges(){
   const active=state.players.filter(p=>p.active);
   const pending=state.registrations.filter(r=>r.status==="pending").length;
-  const paid=active.filter(p=>playerStatus(p).monthly).length;
-  const overdue=active.filter(p=>playerStatus(p).overdue).length;
-  const income=incomeData();
+  const unpaid=active.filter(p=>!playerStatus(p).monthly).length;
   $("pendingCount").textContent=pending;
-  $("paidCount").textContent=paid+" / "+active.length;
-  $("playersCount").textContent=active.length;
-  $("incomeCount").textContent=money(income.remaining);
-  const cards=[["👥 اللاعبون",active.length],["✅ خلّصو هاد الشهر",paid+" / "+active.length],["⏰ متأخرون",overdue],["💵 شحال بقى هاد الشهر",money(income.remaining)]];
-  $("stats").innerHTML=cards.map(c=>'<div class="card" style="margin:0;text-align:center"><div class="stat">'+esc(c[1])+'</div><p class="muted" style="margin:4px 0 0">'+esc(c[0])+"</p></div>").join("");
+  $("pendingCount").classList.toggle("hidden",pending===0);
+  $("unpaidCount").textContent=unpaid;
+  $("unpaidCount").classList.toggle("hidden",unpaid===0);
 }
 function incomeData(){
   const month=periodOf();
@@ -571,7 +561,7 @@ async function enterApp(){
   if(/type=(recovery|invite)/.test(location.hash)){show("setPasswordView");return;}
   try{
     if(!(await checkAdmin())){show("notAdminView");return;}
-    show("appView");openSection("homeView");await loadAll();
+    show("appView");openSection("registerSection");await loadAll();
   }catch(e){show("loginView");$("loginMsg").textContent="وقع مشكل: "+e.message;}
 }
 

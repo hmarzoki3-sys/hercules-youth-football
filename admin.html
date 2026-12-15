@@ -90,23 +90,24 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 <div id="homeView">
 <div class="grid" id="stats"></div>
 <nav class="menu">
-<button class="btn big" type="button" data-open="registrationsSection">📥 التسجيلات الجديدة <span class="count" id="pendingCount">0</span></button>
-<button class="btn big" type="button" data-open="playersSection">👥 اللاعبون <span class="count" id="playersCount">0</span></button>
-<button class="btn big" type="button" data-open="paymentsSection">💰 شكون خلّص / مازال</button>
-<button class="btn big" type="button" data-open="incomeSection">💵 مداخيل هاد الشهر <span class="count" id="incomeCount">0 درهم</span></button>
-<button class="btn big" type="button" data-open="scheduleSection">📅 التدريب والمباريات</button>
-<button class="btn big" type="button" data-open="settingsSection">⚙️ الإعدادات</button>
+<button class="btn big" type="button" data-open="registerSection">📝 تسجيل اللاعبين <span class="count" id="pendingCount">0</span></button>
+<button class="btn big" type="button" data-open="paymentsSection">💰 شكون خلّص / شكون لا <span class="count" id="paidCount">0</span></button>
+<button class="btn big" type="button" data-open="countsSection">👥 شحال من واحد فالجمعية <span class="count" id="playersCount">0</span></button>
+<button class="btn big" type="button" data-open="financeSection">💵 الأمور المالية <span class="count" id="incomeCount">0 درهم</span></button>
 </nav>
+<div class="grid" style="margin-top:14px">
+<button class="btn" type="button" data-open="scheduleSection">📅 التدريب والمباريات</button>
+<button class="btn" type="button" data-open="settingsSection">⚙️ الإعدادات</button>
+</div>
 </div>
 
 
-<section id="registrationsSection" class="hidden">
+<section id="registerSection" class="hidden">
 <button class="btn back" type="button" data-back>⬅️ رجوع</button>
-<h2>📥 التسجيلات الجديدة</h2><div id="registrations"></div></section>
-
-<section id="playersSection" class="hidden">
-<button class="btn back" type="button" data-back>⬅️ رجوع</button>
-<h2>👥 اللاعبون</h2>
+<h2>📝 تسجيل اللاعبين</h2>
+<h3>📥 طلبات التسجيل الجديدة</h3>
+<div id="registrations"></div>
+<h3 style="margin-top:28px">👥 اللاعبون المسجّلون</h3>
 <button class="btn primary big" type="button" id="addPlayerBtn">➕ زيد لاعب</button>
 <div class="card hidden" id="playerFormWrap">
 <h3 id="playerFormTitle">زيد لاعب جديد</h3>
@@ -136,7 +137,14 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 
 <section id="paymentsSection" class="hidden">
 <button class="btn back" type="button" data-back>⬅️ رجوع</button>
-<h2>💰 شكون خلّص / مازال</h2>
+<h2>💰 شكون خلّص / شكون لا</h2>
+<input type="hidden" id="payFilterStatus" value="">
+<div class="chips" id="payStatusChips">
+<button class="chip active" type="button" data-pay-status="">الكل</button>
+<button class="chip" type="button" data-pay-status="unpaid">❌ مازال ما خلّصو</button>
+<button class="chip" type="button" data-pay-status="paid">✅ خلّصو</button>
+<button class="chip" type="button" data-pay-status="overdue">⏰ متأخرون</button>
+</div>
 <div id="paymentsOverview"></div>
 <button class="btn primary big" type="button" id="addPaymentBtn">➕ سجّل أداء</button>
 <div class="card hidden" id="paymentFormWrap">
@@ -154,12 +162,31 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 <div id="recentPayments"></div>
 </section>
 
-<section id="incomeSection" class="hidden">
+<section id="countsSection" class="hidden">
 <button class="btn back" type="button" data-back>⬅️ رجوع</button>
-<h2>💵 مداخيل هاد الشهر</h2>
+<h2>👥 شحال من واحد فالجمعية</h2>
+<div id="countsSummary"></div>
+</section>
+
+<section id="financeSection" class="hidden">
+<button class="btn back" type="button" data-back>⬅️ رجوع</button>
+<h2>💵 الأمور المالية</h2>
+<p class="muted" style="margin-top:0">هاد الشهر</p>
 <div id="incomeSummary"></div>
 <h3 style="margin-top:24px">أداءات هاد الشهر</h3>
 <div id="incomePayments"></div>
+<h3 style="margin-top:24px">🧾 المصاريف ديال هاد الشهر</h3>
+<button class="btn primary big" type="button" id="addExpenseBtn">➕ زيد مصروف</button>
+<div class="card hidden" id="expenseFormWrap">
+<h3>زيد مصروف جديد</h3>
+<form id="expenseForm">
+<div class="field"><label>شنو هو المصروف؟</label><input id="expTitle" required placeholder="مثال: كراء الملعب، كورات، نقل..."></div>
+<div class="field"><label>المبلغ (درهم)</label><input id="expAmount" type="number" min="0" step="0.01" required></div>
+<div class="field"><label>النهار</label><input id="expDate" type="date" required></div>
+<button class="btn primary big" type="submit">💾 حفظ المصروف</button>
+<button class="btn big" type="button" data-close-form="expenseFormWrap">إلغاء</button>
+</form></div>
+<div id="expensesList" style="margin-top:14px"></div>
 <h3 style="margin-top:24px">الشهور اللي فاتو</h3>
 <div id="incomePrevious"></div>
 </section>
@@ -213,7 +240,7 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 const $=id=>document.getElementById(id);
 const cfg=window.HERCULES_SUPABASE||{};
 const configured=Boolean(cfg.url&&cfg.anonKey&&window.supabase);
-let client=null,state={settings:{},registrations:[],players:[],payments:[],events:[]};
+let client=null,state={settings:{},registrations:[],players:[],payments:[],events:[],expenses:[],expensesError:null};
 
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function msg(text,ok){const el=$("appMsg");el.textContent=text||"";el.className=ok?"success":"error";}
@@ -245,7 +272,7 @@ function show(id){
   $("signOutBtn").classList.toggle("hidden",id==="setupView"||id==="loginView"||id==="setPasswordView");
 }
 
-const SECTIONS=["homeView","registrationsSection","playersSection","paymentsSection","incomeSection","scheduleSection","settingsSection"];
+const SECTIONS=["homeView","registerSection","paymentsSection","countsSection","financeSection","scheduleSection","settingsSection"];
 function openSection(id){
   SECTIONS.forEach(x=>$(x).classList.toggle("hidden",x!==id));
   window.scrollTo({top:0});
@@ -258,6 +285,11 @@ document.querySelectorAll("[data-close-form]").forEach(b=>b.onclick=()=>closeFor
 $("addPlayerBtn").onclick=()=>{$("playerForm").reset();$("playerId").value="";$("playerFormTitle").textContent="زيد لاعب جديد";openForm("playerFormWrap");};
 $("addPaymentBtn").onclick=()=>{syncPaymentDefaults();openForm("paymentFormWrap");};
 $("addEventBtn").onclick=()=>{$("eventForm").reset();$("eventId").value="";$("eventFormTitle").textContent="زيد حصة / مباراة";openForm("eventFormWrap");};
+$("addExpenseBtn").onclick=()=>{$("expenseForm").reset();$("expDate").value=new Date().toISOString().slice(0,10);openForm("expenseFormWrap");};
+document.querySelectorAll("#payStatusChips .chip").forEach(c=>c.onclick=()=>{
+  document.querySelectorAll("#payStatusChips .chip").forEach(x=>x.classList.toggle("active",x===c));
+  $("payFilterStatus").value=c.dataset.payStatus;renderPaymentsOverview();
+});
 document.querySelectorAll("#statusChips .chip").forEach(c=>c.onclick=()=>{
   document.querySelectorAll("#statusChips .chip").forEach(x=>x.classList.toggle("active",x===c));
   $("filterStatus").value=c.dataset.status;renderPlayers();
@@ -276,10 +308,12 @@ async function loadAll(){
     client.from("schedule_events").select("*").order("starts_at",{ascending:true})
   ]);
   for(const r of [settings,registrations,players,payments,events])if(r.error)throw r.error;
-  state={settings:settings.data||{},registrations:registrations.data||[],players:players.data||[],payments:payments.data||[],events:events.data||[]};
+  const expensesRes=await client.from("expenses").select("*").order("spent_at",{ascending:false});
+  state={settings:settings.data||{},registrations:registrations.data||[],players:players.data||[],payments:payments.data||[],events:events.data||[],
+    expenses:expensesRes.error?[]:(expensesRes.data||[]),expensesError:expensesRes.error?expensesRes.error.message:null};
   renderAll();
 }
-function renderAll(){renderStats();renderRegistrations();renderPlayers();renderPaymentsOverview();renderIncome();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
+function renderAll(){renderStats();renderRegistrations();renderPlayers();renderPaymentsOverview();renderCounts();renderIncome();renderExpenses();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
 function renderStats(){
   const active=state.players.filter(p=>p.active);
   const pending=state.registrations.filter(r=>r.status==="pending").length;
@@ -287,9 +321,10 @@ function renderStats(){
   const overdue=active.filter(p=>playerStatus(p).overdue).length;
   const income=incomeData();
   $("pendingCount").textContent=pending;
+  $("paidCount").textContent=paid+" / "+active.length;
   $("playersCount").textContent=active.length;
-  $("incomeCount").textContent=money(income.total);
-  const cards=[["👥 اللاعبون",active.length],["✅ خلّصو هاد الشهر",paid+" / "+active.length],["⏰ متأخرون",overdue],["💵 مداخيل هاد الشهر",money(income.total)]];
+  $("incomeCount").textContent=money(income.remaining);
+  const cards=[["👥 اللاعبون",active.length],["✅ خلّصو هاد الشهر",paid+" / "+active.length],["⏰ متأخرون",overdue],["💵 شحال بقى هاد الشهر",money(income.remaining)]];
   $("stats").innerHTML=cards.map(c=>'<div class="card" style="margin:0;text-align:center"><div class="stat">'+esc(c[1])+'</div><p class="muted" style="margin:4px 0 0">'+esc(c[0])+"</p></div>").join("");
 }
 function incomeData(){
@@ -299,7 +334,9 @@ function incomeData(){
   const monthly=rows.filter(p=>p.type==="monthly");
   const insurance=rows.filter(p=>p.type==="insurance");
   const players=list=>new Set(list.map(p=>p.player_id)).size;
-  return {month,rows,total:sum(rows),
+  const expenseRows=(state.expenses||[]).filter(e=>String(e.spent_at||"").slice(0,7)===month);
+  const expensesTotal=expenseRows.reduce((s,e)=>s+Number(e.amount||0),0);
+  return {month,rows,total:sum(rows),expenseRows,expensesTotal,remaining:sum(rows)-expensesTotal,
     monthly:{total:sum(monthly),players:players(monthly)},
     insurance:{total:sum(insurance),players:players(insurance)}};
 }
@@ -312,24 +349,66 @@ function renderIncome(){
   const names=Object.fromEntries(state.players.map(p=>[p.id,p.full_name]));
   const card=(label,value,sub)=>'<div class="card" style="margin:0;text-align:center"><div class="stat">'+esc(value)+'</div><p class="muted" style="margin:4px 0 0">'+esc(label)+(sub?"<br>"+esc(sub):"")+"</p></div>";
   $("incomeSummary").innerHTML='<div class="grid">'+
-    card("💵 المجموع هاد الشهر",money(d.total),"")+
-    card("الاشتراكات الشهرية",money(d.monthly.total),d.monthly.players+" لاعب")+
-    card("لصورنص",money(d.insurance.total),d.insurance.players+" لاعب")+"</div>";
+    card("مداخيل الاشتراكات",money(d.monthly.total),d.monthly.players+" لاعب")+
+    card("مداخيل لصورنص",money(d.insurance.total),d.insurance.players+" لاعب")+
+    card("💵 مجموع المداخيل",money(d.total),"")+
+    card("🧾 المصاريف",money(d.expensesTotal),"")+
+    card("✅ شحال بقى",money(d.remaining),"المداخيل − المصاريف")+"</div>"+
+    (state.expensesError?'<div class="card"><p class="muted" style="margin:0">المصاريف مازال ما مفعّلاش: خاص جدول المصاريف يتزاد في قاعدة البيانات (supabase/schema.sql). المداخيل خدامة عادي.</p></div>':"");
   $("incomePayments").innerHTML=d.rows.length?d.rows.map(p=>
     '<div class="player"><div class="name">'+esc(names[p.player_id]||"لاعب")+'</div>'+
     '<p class="muted" style="margin:4px 0">'+(p.type==="monthly"?"الاشتراك الشهري":"لصورنص")+
     " · "+esc(money(p.amount))+" · "+esc(fmtDate(p.paid_at))+"</p></div>"
   ).join(""):'<div class="card"><p class="muted" style="margin:0">ما كاين حتى أداء هاد الشهر دابا.</p></div>';
   const byMonth={};
+  const bucket=month=>byMonth[month]||(byMonth[month]={income:0,expenses:0});
   state.payments.forEach(p=>{
     const month=String(p.paid_at||"").slice(0,7);
-    if(month&&month!==d.month)byMonth[month]=(byMonth[month]||0)+Number(p.amount||0);
+    if(month&&month!==d.month)bucket(month).income+=Number(p.amount||0);
+  });
+  (state.expenses||[]).forEach(e=>{
+    const month=String(e.spent_at||"").slice(0,7);
+    if(month&&month!==d.month)bucket(month).expenses+=Number(e.amount||0);
   });
   const months=Object.keys(byMonth).sort().reverse();
-  $("incomePrevious").innerHTML=months.length?months.map(month=>
-    '<div class="player"><div class="name">'+esc(monthLabel(month))+'</div>'+
-    '<p class="muted" style="margin:4px 0">المجموع: <strong>'+esc(money(byMonth[month]))+"</strong></p></div>"
-  ).join(""):'<div class="card"><p class="muted" style="margin:0">ما كاين حتى شهر فات مسجّل دابا.</p></div>';
+  $("incomePrevious").innerHTML=months.length?months.map(month=>{
+    const b=byMonth[month];
+    return '<div class="player"><div class="name">'+esc(monthLabel(month))+'</div>'+
+    '<p class="muted" style="margin:4px 0">المداخيل: <strong>'+esc(money(b.income))+'</strong> · المصاريف: <strong>'+esc(money(b.expenses))+
+    '</strong><br>شحال بقى: <strong>'+esc(money(b.income-b.expenses))+"</strong></p></div>";
+  }).join(""):'<div class="card"><p class="muted" style="margin:0">ما كاين حتى شهر فات مسجّل دابا.</p></div>';
+}
+function renderCounts(){
+  const active=state.players.filter(p=>p.active);
+  const pending=state.registrations.filter(r=>r.status==="pending").length;
+  const paid=active.filter(p=>playerStatus(p).monthly).length;
+  const overdue=active.filter(p=>playerStatus(p).overdue).length;
+  const card=(label,value)=>'<div class="card" style="margin:0;text-align:center"><div class="stat">'+esc(value)+'</div><p class="muted" style="margin:4px 0 0">'+esc(label)+"</p></div>";
+  const cats=["الصغار","الفتيان","الشباب","الكبار"];
+  $("countsSummary").innerHTML=
+    '<div class="card" style="text-align:center"><div class="stat" style="font-size:3rem">'+active.length+'</div><p class="muted" style="margin:4px 0 0">👥 مجموع اللاعبين فالجمعية</p></div>'+
+    '<h3 style="margin-top:20px">شحال من واحد فكل فئة؟</h3><div class="grid">'+
+    cats.map(c=>card(c,active.filter(p=>p.category===c).length)).join("")+"</div>"+
+    '<h3 style="margin-top:20px">الخلاص هاد الشهر</h3><div class="grid">'+
+    card("✅ خلّصو",paid)+card("❌ مازال ما خلّصو",active.length-paid)+
+    card("⏰ متأخرون",overdue)+card("📥 تسجيلات جديدة",pending)+"</div>";
+}
+function renderExpenses(){
+  const d=incomeData();
+  if(state.expensesError){
+    $("expensesList").innerHTML='<div class="card"><p class="muted" style="margin:0">المصاريف مازال ما مفعّلاش: خاص جدول المصاريف يتزاد في قاعدة البيانات أولاً.</p></div>';
+    return;
+  }
+  $("expensesList").innerHTML=d.expenseRows.length?d.expenseRows.map(e=>
+    '<div class="player"><div class="name">'+esc(e.title)+'</div>'+
+    '<p class="muted" style="margin:4px 0">'+esc(money(e.amount))+" · "+esc(fmtDate(e.spent_at))+'</p>'+
+    '<div class="row"><button class="btn danger" data-delete-expense="'+esc(e.id)+'">🗑️ حذف المصروف</button></div></div>'
+  ).join(""):'<div class="card"><p class="muted" style="margin:0">ما كاين حتى مصروف هاد الشهر دابا.</p></div>';
+  document.querySelectorAll("[data-delete-expense]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("تحذف هاد المصروف؟"))return;
+    const {error}=await client.from("expenses").delete().eq("id",b.dataset.deleteExpense);
+    if(error)msg(error.message);else{msg("تحذف المصروف.",true);await loadAll();}
+  });
 }
 function renderRegistrations(){
   const pending=state.registrations.filter(r=>r.status==="pending");
@@ -399,17 +478,20 @@ function bindPayButtons(){
 }
 function renderPaymentsOverview(){
   const active=state.players.filter(p=>p.active);
-  if(!active.length){$("paymentsOverview").innerHTML='<div class="card"><p class="muted" style="margin:0">ما كاين حتى لاعب دابا. زيد اللاعبين من قسم اللاعبون.</p></div>';return;}
+  if(!active.length){$("paymentsOverview").innerHTML='<div class="card"><p class="muted" style="margin:0">ما كاين حتى لاعب دابا. زيد اللاعبين من بلاصة تسجيل اللاعبين.</p></div>';return;}
+  const f=$("payFilterStatus").value;
   const paid=active.filter(p=>playerStatus(p).monthly);
   const unpaid=active.filter(p=>!playerStatus(p).monthly);
+  const overdue=active.filter(p=>playerStatus(p).overdue);
   const line=p=>{const s=playerStatus(p);
     return '<div class="player"><div class="name">'+esc(p.full_name)+'</div>'+
     '<p class="muted" style="margin:4px 0">'+esc(p.category)+' · الاستحقاق: '+esc(fmtDate(s.nextDue))+(s.overdue?' <span class="badge bad">⏰ متأخر</span>':"")+'</p>'+
     (s.monthly?'<span class="badge ok">خلّص هاد الشهر ✅</span>'
       :'<div class="row"><button class="btn primary" data-pay="'+esc(p.id)+'">💰 سجّل أنه خلّص</button></div>')+'</div>';};
-  $("paymentsOverview").innerHTML=
-    '<h3>❌ مازال ما خلّصو ('+unpaid.length+')</h3>'+(unpaid.length?unpaid.map(line).join(""):'<div class="card"><p class="muted" style="margin:0">كلشي خلّص هاد الشهر 🎉</p></div>')+
-    '<h3 style="margin-top:24px">✅ خلّصو ('+paid.length+')</h3>'+(paid.length?paid.map(line).join(""):'<div class="card"><p class="muted" style="margin:0">حتى واحد مازال ما خلّص هاد الشهر.</p></div>');
+  const unpaidBlock='<h3>❌ مازال ما خلّصو ('+unpaid.length+')</h3>'+(unpaid.length?unpaid.map(line).join(""):'<div class="card"><p class="muted" style="margin:0">كلشي خلّص هاد الشهر 🎉</p></div>');
+  const paidBlock='<h3 style="margin-top:24px">✅ خلّصو ('+paid.length+')</h3>'+(paid.length?paid.map(line).join(""):'<div class="card"><p class="muted" style="margin:0">حتى واحد مازال ما خلّص هاد الشهر.</p></div>');
+  const overdueBlock='<h3>⏰ متأخرون ('+overdue.length+')</h3>'+(overdue.length?overdue.map(line).join(""):'<div class="card"><p class="muted" style="margin:0">ما كاين حتى واحد متأخر 🎉</p></div>');
+  $("paymentsOverview").innerHTML=f==="paid"?paidBlock:f==="unpaid"?unpaidBlock:f==="overdue"?overdueBlock:unpaidBlock+paidBlock;
   bindPayButtons();
 }
 function editPlayer(id){
@@ -530,6 +612,13 @@ $("paymentForm").addEventListener("submit",async e=>{
   const {error}=await client.from("payments").upsert(row,{onConflict:"player_id,type,period"});
   if(error){msg(error.message);return;}
   closeForm("paymentFormWrap");msg("تسجّل الأداء ✅",true);await loadAll();
+});
+$("expenseForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const row={title:$("expTitle").value.trim(),amount:Number($("expAmount").value),spent_at:$("expDate").value};
+  const {error}=await client.from("expenses").insert(row);
+  if(error){msg("ما قدرناش نسجّلو المصروف: "+error.message);return;}
+  e.target.reset();closeForm("expenseFormWrap");msg("تسجّل المصروف ✅",true);await loadAll();
 });
 $("eventForm").addEventListener("submit",async e=>{
   e.preventDefault();

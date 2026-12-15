@@ -6,29 +6,50 @@
 <meta name="robots" content="noindex,nofollow">
 <title>الإدارة — جمعية شباب هيركوليس لكرة القدم</title>
 <style>
-:root{--blue:#062b6f;--gold:#d9a92c;--gold2:#f3cd62;--dark:#050914;--card:#0c1730;--text:#f7f9ff;--muted:#b9c6e4;--bad:#ff7b7b;--ok:#62d99a}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -10%,#1448a3 0,transparent 60%),linear-gradient(180deg,#04122e,#050914);color:var(--text)}
-.wrap{width:min(1180px,94%);margin:auto;padding:22px 0 60px}a{color:var(--gold2)}
-header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid rgba(217,169,44,.35);padding-bottom:16px}
-h1{margin:0;font-size:clamp(1.5rem,4vw,2.4rem)}h2{margin:30px 0 14px;color:var(--gold2)}h3{margin:0 0 8px}
-.muted{color:var(--muted);line-height:1.9}.card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(217,169,44,.3);border-radius:20px;padding:20px;margin:14px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.stat{font-size:2rem;font-weight:900;color:var(--gold2)}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}label{font-weight:800;color:var(--gold2)}
-input,select,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#08142e;color:var(--text);font:inherit}
-.btn{display:inline-block;padding:11px 18px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold2);font-weight:900;cursor:pointer;font:inherit}
-.btn.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#201600}.btn.danger{border-color:var(--bad);color:var(--bad)}.btn.small{padding:6px 12px;font-size:.9rem}
-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden}th,td{padding:11px;text-align:right;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}th{color:var(--gold2)}
-.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:800;font-size:.85rem}.ok{background:rgba(98,217,154,.15);color:var(--ok)}.bad{background:rgba(255,123,123,.15);color:var(--bad)}.warn{background:rgba(243,205,98,.15);color:var(--gold2)}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.toolbar input,.toolbar select{width:auto;min-width:180px;flex:1}
-.msg{padding:14px;border-radius:14px;background:rgba(243,205,98,.12);border:1px solid rgba(243,205,98,.45);line-height:1.9}.error{color:var(--bad)}.success{color:var(--ok)}
-.hidden{display:none!important}code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;border-radius:7px}
-@media(max-width:760px){table{font-size:.9rem}th,td{padding:8px}}
+:root{--blue:#062b6f;--gold:#d9a92c;--gold2:#f3cd62;--dark:#050914;--card:#0c1730;--text:#f7f9ff;--muted:#c3d0ee;--bad:#ff8a8a;--ok:#62d99a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:18px;line-height:1.6;background:radial-gradient(700px 420px at 85% -10%,#1448a3 0,transparent 60%),linear-gradient(180deg,#04122e,#050914);color:var(--text)}
+.wrap{width:min(720px,94%);margin:auto;padding:18px 0 60px}
+a{color:var(--gold2)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid rgba(217,169,44,.35);padding-bottom:14px;margin-bottom:16px}
+h1{margin:0;font-size:1.6rem}h2{margin:0 0 14px;font-size:1.5rem;color:var(--gold2)}h3{margin:0 0 8px;font-size:1.2rem}
+.muted{color:var(--muted)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(217,169,44,.35);border-radius:20px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{font-size:1.9rem;font-weight:900;color:var(--gold2);line-height:1.2}
+form{display:grid;gap:14px}.field{display:flex;flex-direction:column;gap:6px}
+label{font-weight:800;color:var(--gold2);font-size:1.05rem}
+input,select,textarea{width:100%;min-height:56px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:#08142e;color:var(--text);font:inherit;font-size:1.1rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:14px 20px;border-radius:16px;border:2px solid var(--gold);background:transparent;color:var(--gold2);font-weight:900;cursor:pointer;font:inherit;font-size:1.1rem;text-align:center}
+.btn.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#201600}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.big{width:100%;min-height:72px;font-size:1.3rem;border-radius:20px}
+.btn:active{transform:scale(.98)}
+.menu{display:grid;gap:14px;margin-top:16px}
+.menu .btn{justify-content:flex-start;background:var(--card);color:var(--text);border-color:rgba(217,169,44,.5)}
+.count{margin-inline-start:auto;background:var(--gold);color:#201600;border-radius:999px;min-width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;padding:0 10px}
+.back{margin-bottom:14px}
+.badge{display:inline-block;padding:5px 14px;border-radius:999px;font-weight:900;font-size:1rem}
+.ok{background:rgba(98,217,154,.18);color:var(--ok)}.bad{background:rgba(255,138,138,.18);color:var(--bad)}.warn{background:rgba(243,205,98,.18);color:var(--gold2)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.chip{min-height:52px;padding:10px 20px;border-radius:999px;border:2px solid rgba(217,169,44,.6);background:transparent;color:var(--text);font:inherit;font-weight:900;cursor:pointer}
+.chip.active{background:var(--gold);color:#201600}
+.player{background:var(--card);border:1px solid rgba(217,169,44,.3);border-radius:20px;padding:18px;margin:12px 0}
+.player .name{font-size:1.35rem;font-weight:900}
+.player .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.player .row .btn{flex:1;min-width:100px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.actions .btn{flex:1;min-width:130px}
+#appMsg{font-weight:900;font-size:1.1rem}
+.error{color:var(--bad)}.success{color:var(--ok)}
+.hidden{display:none!important}
+code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;border-radius:7px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-<div><h1>⚽ إدارة جمعية شباب هيركوليس</h1><p class="muted">التسجيلات، اللاعبون، الاشتراك الشهري، لصورنص، وجدول التدريب والمباريات.</p></div>
+<div><h1>⚽ إدارة هيركوليس</h1></div>
 <div><a href="index.html">الموقع العمومي</a> <button id="signOutBtn" class="btn small hidden" type="button">تسجيل الخروج</button></div>
 </header>
 
@@ -42,7 +63,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 <form id="loginForm">
 <div class="field"><label for="loginEmail">الإيميل</label><input id="loginEmail" type="email" required autocomplete="username" value="hamzart251@gmail.com"></div>
 <div class="field"><label for="loginPassword">كلمة السر</label><input id="loginPassword" type="password" required autocomplete="current-password"></div>
-<div class="field" style="justify-content:end"><button class="btn primary" type="submit">دخول</button></div>
+<button class="btn primary big" type="submit">دخول</button>
 </form>
 <p id="loginMsg" class="muted" aria-live="polite"></p>
 </div>
@@ -53,7 +74,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 <form id="setPasswordForm">
 <div class="field"><label for="newPassword">كلمة السر الجديدة</label><input id="newPassword" type="password" required minlength="8" autocomplete="new-password"></div>
 <div class="field"><label for="newPassword2">عاود كلمة السر</label><input id="newPassword2" type="password" required minlength="8" autocomplete="new-password"></div>
-<div class="field" style="justify-content:end"><button class="btn primary" type="submit">حفظ كلمة السر والدخول</button></div>
+<button class="btn primary big" type="submit">حفظ كلمة السر والدخول</button>
 </form>
 <p id="setPasswordMsg" class="muted" aria-live="polite"></p>
 </div>
@@ -66,29 +87,29 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 <main id="appView" class="hidden">
 <p id="appMsg" aria-live="polite"></p>
 
-<section><h2>نظرة عامة</h2><div class="grid" id="stats"></div></section>
-
-<section><h2>طلبات التسجيل الجديدة</h2><div id="registrations"></div></section>
-
-<section><h2>اللاعبون والأداء</h2>
-<div class="toolbar">
-<input id="search" type="search" placeholder="قلّب بالاسم ولا التيليفون...">
-<select id="filterCategory"><option value="">جميع الفئات</option><option>الصغار</option><option>الفتيان</option><option>الشباب</option><option>الكبار</option></select>
-<select id="filterStatus">
-<option value="">جميع الحالات</option>
-<option value="paid">خلّص هاد الشهر</option>
-<option value="unpaid">مازال ما خلّص هاد الشهر</option>
-<option value="overdue">متأخر</option>
-<option value="insurance-unpaid">مازال ما خلّص لصورنص</option>
-</select>
+<div id="homeView">
+<div class="grid" id="stats"></div>
+<nav class="menu">
+<button class="btn big" type="button" data-open="registrationsSection">📥 التسجيلات الجديدة <span class="count" id="pendingCount">0</span></button>
+<button class="btn big" type="button" data-open="playersSection">👥 اللاعبون <span class="count" id="playersCount">0</span></button>
+<button class="btn big" type="button" data-open="paymentsSection">💰 شكون خلّص / مازال</button>
+<button class="btn big" type="button" data-open="scheduleSection">📅 التدريب والمباريات</button>
+<button class="btn big" type="button" data-open="settingsSection">⚙️ الإعدادات</button>
+</nav>
 </div>
-<div style="overflow:auto"><table>
-<thead><tr><th>اللاعب</th><th>الفئة</th><th>الاشتراك الشهري</th><th>لصورنص</th><th>الاستحقاق الجاي</th><th>إجراءات</th></tr></thead>
-<tbody id="playersBody"></tbody>
-</table></div>
-</section>
 
-<section class="card"><h2 style="margin-top:0">إضافة / تعديل لاعب</h2>
+
+<section id="registrationsSection" class="hidden">
+<button class="btn back" type="button" data-back>⬅️ رجوع</button>
+<h2>📥 التسجيلات الجديدة</h2><div id="registrations"></div></section>
+
+<section id="playersSection" class="hidden">
+<button class="btn back" type="button" data-back>⬅️ رجوع</button>
+<h2>👥 اللاعبون</h2>
+<button class="btn primary big" type="button" id="addPlayerBtn">➕ زيد لاعب</button>
+<div class="card hidden" id="playerFormWrap">
+<h3 id="playerFormTitle">زيد لاعب جديد</h3>
+
 <form id="playerForm">
 <input type="hidden" id="playerId">
 <div class="field"><label>الاسم الكامل</label><input id="pName" required></div>
@@ -96,59 +117,82 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 <div class="field"><label>الفئة</label><select id="pCategory"><option>الصغار</option><option>الفتيان</option><option>الشباب</option><option>الكبار</option></select></div>
 <div class="field"><label>التيليفون</label><input id="pPhone" type="tel"></div>
 <div class="field"><label>الولي</label><input id="pGuardian"></div>
-<div class="field"><label>المركز</label><input id="pPosition"></div>
-<div class="field"><label>مقاس القميص</label><select id="pSize"><option value="">-</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
-<div class="field"><label>رقم القميص</label><input id="pNumber" type="number" min="1" max="99"></div>
-<div class="field"><label>تاريخ الانضمام</label><input id="pJoined" type="date"></div>
-<div class="field"><label>نشيط</label><select id="pActive"><option value="true">نعم</option><option value="false">لا</option></select></div>
-<div class="field"><label>ملاحظات</label><input id="pNotes"></div>
-<div class="field" style="justify-content:end"><button class="btn primary" type="submit">حفظ اللاعب</button></div>
-</form></section>
+<div class="field"><label>مازال كيلعب معانا؟</label><select id="pActive"><option value="true">نعم</option><option value="false">لا</option></select></div>
+<button class="btn primary big" type="submit">💾 حفظ اللاعب</button>
+<button class="btn big" type="button" data-close-form="playerFormWrap">إلغاء</button>
+</form></div>
+<input id="search" type="search" placeholder="🔍 قلّب بالاسم ولا التيليفون..." style="margin-top:16px">
+<select id="filterCategory" style="margin-top:12px"><option value="">جميع الفئات</option><option>الصغار</option><option>الفتيان</option><option>الشباب</option><option>الكبار</option></select>
+<input type="hidden" id="filterStatus" value="">
+<div class="chips" id="statusChips">
+<button class="chip active" type="button" data-status="">الكل</button>
+<button class="chip" type="button" data-status="paid">✅ خلّص</button>
+<button class="chip" type="button" data-status="unpaid">❌ مازال</button>
+<button class="chip" type="button" data-status="overdue">⏰ متأخر</button>
+<button class="chip" type="button" data-status="insurance-unpaid">🛡️ لصورنص مازال</button>
+</div>
+<div id="playersBody"></div>
+</section>
 
-<section class="card"><h2 style="margin-top:0">تسجيل أداء</h2>
+<section id="paymentsSection" class="hidden">
+<button class="btn back" type="button" data-back>⬅️ رجوع</button>
+<h2>💰 شكون خلّص / مازال</h2>
+<div id="paymentsOverview"></div>
+<button class="btn primary big" type="button" id="addPaymentBtn">➕ سجّل أداء</button>
+<div class="card hidden" id="paymentFormWrap">
+<h3>سجّل أداء جديد</h3>
 <form id="paymentForm">
 <div class="field"><label>اللاعب</label><select id="payPlayer" required></select></div>
-<div class="field"><label>النوع</label><select id="payType"><option value="monthly">الاشتراك الشهري</option><option value="insurance">لصورنص</option></select></div>
-<div class="field"><label>الفترة / الموسم</label><input id="payPeriod" required placeholder="2026-12 ولا 2026-2027"></div>
+<div class="field"><label>شنو خلّص؟</label><select id="payType"><option value="monthly">الاشتراك الشهري</option><option value="insurance">لصورنص</option></select></div>
+<div class="field hidden"><label>الفترة / الموسم</label><input id="payPeriod" required placeholder="2026-12 ولا 2026-2027"></div>
 <div class="field"><label>المبلغ (درهم)</label><input id="payAmount" type="number" min="0" step="0.01" required></div>
-<div class="field"><label>تاريخ الأداء</label><input id="payDate" type="date" required></div>
-<div class="field"><label>تاريخ الاستحقاق</label><input id="payDue" type="date"></div>
-<div class="field" style="justify-content:end"><button class="btn primary" type="submit">تسجيل الأداء</button></div>
-</form>
+<div class="field"><label>نهار الأداء</label><input id="payDate" type="date" required></div>
+<div class="field hidden"><label>تاريخ الاستحقاق</label><input id="payDue" type="date"></div>
+<button class="btn primary big" type="submit">💾 حفظ الأداء</button>
+<button class="btn big" type="button" data-close-form="paymentFormWrap">إلغاء</button>
+</form></div>
 <div id="recentPayments"></div>
 </section>
 
-<section><h2>جدول التدريب والمباريات</h2>
-<div class="card"><form id="eventForm">
+<section id="scheduleSection" class="hidden">
+<button class="btn back" type="button" data-back>⬅️ رجوع</button>
+<h2>📅 التدريب والمباريات</h2>
+<button class="btn primary big" type="button" id="addEventBtn">➕ زيد حصة / مباراة</button>
+<div class="card hidden" id="eventFormWrap">
+<h3 id="eventFormTitle">زيد حصة / مباراة</h3>
+<form id="eventForm">
 <input type="hidden" id="eventId">
 <div class="field"><label>النوع</label><select id="eType"><option value="training">حصة تدريب</option><option value="match">مباراة</option></select></div>
-<div class="field"><label>العنوان</label><input id="eTitle" placeholder="مثال: تدريب الشباب / مباراة ودية"></div>
 <div class="field"><label>الفئة</label><select id="eCategory"><option>جميع الفئات</option><option>الصغار</option><option>الفتيان</option><option>الشباب</option><option>الكبار</option></select></div>
 <div class="field"><label>النهار والوقت</label><input id="eStarts" type="datetime-local" required></div>
 <div class="field"><label>المكان</label><input id="eLocation"></div>
-<div class="field"><label>ملاحظات</label><input id="eNotes"></div>
-<div class="field"><label>منشور للأعضاء</label><select id="ePublished"><option value="true">نعم</option><option value="false">لا</option></select></div>
-<div class="field" style="justify-content:end"><button class="btn primary" type="submit">حفظ في الجدول</button></div>
+<div class="field"><label>يبان للأعضاء؟</label><select id="ePublished"><option value="true">نعم</option><option value="false">لا</option></select></div>
+<button class="btn primary big" type="submit">💾 حفظ في الجدول</button>
+<button class="btn big" type="button" data-close-form="eventFormWrap">إلغاء</button>
 </form></div>
 <div id="events"></div>
 </section>
 
-<section class="card"><h2 style="margin-top:0">الإعدادات</h2>
+<section id="settingsSection" class="hidden">
+<button class="btn back" type="button" data-back>⬅️ رجوع</button>
+<h2>⚙️ الإعدادات</h2>
+<div class="card">
 <form id="settingsForm">
 <div class="field"><label>الاشتراك الشهري (درهم)</label><input id="sMonthly" type="number" min="0" step="0.01" placeholder="ضبط المبلغ"></div>
 <div class="field"><label>لصورنص (درهم)</label><input id="sInsurance" type="number" min="0" step="0.01" placeholder="ضبط المبلغ"></div>
 <div class="field"><label>الموسم</label><input id="sSeason" placeholder="2026-2027"></div>
 <div class="field"><label>نهار الاستحقاق الشهري</label><input id="sDueDay" type="number" min="1" max="28" value="1"></div>
 <div class="field"><label>تاريخ استحقاق لصورنص</label><input id="sInsuranceDue" type="date"></div>
-<div class="field" style="justify-content:end"><button class="btn primary" type="submit">حفظ الإعدادات</button></div>
+<button class="btn primary big" type="submit">💾 حفظ الإعدادات</button>
 </form>
 <h3 style="margin-top:24px">كلمة سر الإدارة</h3>
 <p class="muted">إلا دخلتي من رابط الإيميل وبغيتي تصايب ولا تبدّل كلمة السر، دخلها هنا.</p>
 <form id="changePasswordForm">
 <div class="field"><label>كلمة السر الجديدة</label><input id="changePassword" type="password" required minlength="8" autocomplete="new-password"></div>
 <div class="field"><label>عاود كلمة السر</label><input id="changePassword2" type="password" required minlength="8" autocomplete="new-password"></div>
-<div class="field" style="justify-content:end"><button class="btn primary" type="submit">حفظ كلمة السر</button></div>
+<button class="btn primary big" type="submit">💾 حفظ كلمة السر</button>
 </form>
+</div>
 </section>
 </main>
 </div>
@@ -190,6 +234,24 @@ function show(id){
   ["setupView","loginView","setPasswordView","notAdminView","appView"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
   $("signOutBtn").classList.toggle("hidden",id==="setupView"||id==="loginView"||id==="setPasswordView");
 }
+
+const SECTIONS=["homeView","registrationsSection","playersSection","paymentsSection","scheduleSection","settingsSection"];
+function openSection(id){
+  SECTIONS.forEach(x=>$(x).classList.toggle("hidden",x!==id));
+  window.scrollTo({top:0});
+}
+function openForm(wrapId){$(wrapId).classList.remove("hidden");$(wrapId).scrollIntoView({behavior:"smooth"});}
+function closeForm(wrapId){$(wrapId).classList.add("hidden");}
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{msg("");openSection(b.dataset.open);});
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{msg("");openSection("homeView");});
+document.querySelectorAll("[data-close-form]").forEach(b=>b.onclick=()=>closeForm(b.dataset.closeForm));
+$("addPlayerBtn").onclick=()=>{$("playerForm").reset();$("playerId").value="";$("playerFormTitle").textContent="زيد لاعب جديد";openForm("playerFormWrap");};
+$("addPaymentBtn").onclick=()=>{syncPaymentDefaults();openForm("paymentFormWrap");};
+$("addEventBtn").onclick=()=>{$("eventForm").reset();$("eventId").value="";$("eventFormTitle").textContent="زيد حصة / مباراة";openForm("eventFormWrap");};
+document.querySelectorAll("#statusChips .chip").forEach(c=>c.onclick=()=>{
+  document.querySelectorAll("#statusChips .chip").forEach(x=>x.classList.toggle("active",x===c));
+  $("filterStatus").value=c.dataset.status;renderPlayers();
+});
 async function checkAdmin(){
   const {data,error}=await client.rpc("is_admin");
   if(error)throw error;
@@ -207,15 +269,17 @@ async function loadAll(){
   state={settings:settings.data||{},registrations:registrations.data||[],players:players.data||[],payments:payments.data||[],events:events.data||[]};
   renderAll();
 }
-function renderAll(){renderStats();renderRegistrations();renderPlayers();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
+function renderAll(){renderStats();renderRegistrations();renderPlayers();renderPaymentsOverview();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
 function renderStats(){
   const active=state.players.filter(p=>p.active);
   const pending=state.registrations.filter(r=>r.status==="pending").length;
   const paid=active.filter(p=>playerStatus(p).monthly).length;
   const overdue=active.filter(p=>playerStatus(p).overdue).length;
   const collected=state.payments.filter(p=>p.type==="monthly"&&p.period===periodOf()).reduce((s,p)=>s+Number(p.amount||0),0);
-  const cards=[["اللاعبون النشيطون",active.length],["طلبات جديدة",pending],["خلّصو هاد الشهر",paid+" / "+active.length],["متأخرون",overdue],["مجموع اشتراكات الشهر",money(collected)]];
-  $("stats").innerHTML=cards.map(c=>'<div class="card"><div class="stat">'+esc(c[1])+'</div><p class="muted">'+esc(c[0])+"</p></div>").join("");
+  $("pendingCount").textContent=pending;
+  $("playersCount").textContent=active.length;
+  const cards=[["👥 اللاعبون",active.length],["✅ خلّصو هاد الشهر",paid+" / "+active.length],["⏰ متأخرون",overdue]];
+  $("stats").innerHTML=cards.map(c=>'<div class="card" style="margin:0;text-align:center"><div class="stat">'+esc(c[1])+'</div><p class="muted" style="margin:4px 0 0">'+esc(c[0])+"</p></div>").join("");
 }
 function renderRegistrations(){
   const pending=state.registrations.filter(r=>r.status==="pending");
@@ -223,13 +287,10 @@ function renderRegistrations(){
     '<div class="card"><h3>'+esc(r.full_name)+' <span class="badge warn">جديد</span></h3>'+
     '<p class="muted">'+esc(r.category)+" · العمر "+esc(r.age)+" · "+esc(r.phone)+
     (r.guardian_name?" · الولي: "+esc(r.guardian_name):"")+
-    (r.position?" · المركز: "+esc(r.position):"")+
-    (r.shirt_size?" · المقاس: "+esc(r.shirt_size):"")+
-    (r.preferred_number?" · الرقم المفضل: "+esc(r.preferred_number):"")+
     "<br>توصلنا بيه: "+esc(fmtDate(r.created_at))+"</p>"+
-    '<button class="btn primary small" data-approve="'+esc(r.id)+'">قبول وإضافة كلاعب</button> '+
-    '<button class="btn danger small" data-reject="'+esc(r.id)+'">رفض</button></div>'
-  ).join(""):'<p class="muted">ما كاين حتى طلب جديد دابا.</p>';
+    '<div class="actions"><button class="btn primary" data-approve="'+esc(r.id)+'">✅ قبول</button>'+
+    '<button class="btn danger" data-reject="'+esc(r.id)+'">❌ رفض</button></div></div>'
+  ).join(""):'<div class="card"><p class="muted" style="margin:0">ما كاين حتى طلب جديد دابا 👍</p></div>';
   document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>approveRegistration(b.dataset.approve));
   document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>rejectRegistration(b.dataset.reject));
 }
@@ -237,8 +298,7 @@ async function approveRegistration(id){
   const r=state.registrations.find(x=>x.id===id);if(!r)return;
   const {error}=await client.from("players").insert({
     registration_id:r.id,full_name:r.full_name,age:r.age,category:r.category,phone:r.phone,
-    guardian_name:r.guardian_name,position:r.position,shirt_size:r.shirt_size,
-    shirt_number:r.preferred_number,active:true
+    guardian_name:r.guardian_name,active:true
   });
   if(error){msg("ما قدرناش نضيفو اللاعب: "+error.message);return;}
   const up=await client.from("registrations").update({status:"approved"}).eq("id",id);
@@ -265,26 +325,46 @@ function renderPlayers(){
   });
   $("playersBody").innerHTML=rows.length?rows.map(p=>{
     const s=playerStatus(p);
-    return "<tr><td><strong>"+esc(p.full_name)+"</strong><br><span class='muted'>"+esc(p.phone||"-")+(p.active?"":" · غير نشيط")+"</span></td>"+
-    "<td>"+esc(p.category)+"</td>"+
-    "<td>"+(s.monthly?'<span class="badge ok">خلّص ✓</span><br>'+esc(money(s.monthly.amount))+" · "+esc(fmtDate(s.monthly.paid_at)):'<span class="badge bad">مازال ما خلّص</span>')+"</td>"+
-    "<td>"+(!s.season?'<span class="badge warn">ضبط الموسم</span>':s.insurance?'<span class="badge ok">خلّص ✓</span><br>'+esc(money(s.insurance.amount)):'<span class="badge bad">مازال ما خلّص</span>')+"</td>"+
-    "<td>"+esc(fmtDate(s.nextDue))+(s.overdue?' <span class="badge bad">متأخر</span>':"")+"</td>"+
-    '<td><button class="btn small" data-pay="'+esc(p.id)+'">تسجيل أداء</button> '+
-    '<button class="btn small" data-edit-player="'+esc(p.id)+'">تعديل</button> '+
-    '<button class="btn danger small" data-delete-player="'+esc(p.id)+'">حذف</button></td></tr>';
-  }).join(""):'<tr><td colspan="6" class="muted">ما لقينا حتى لاعب بهاد التصفية.</td></tr>';
-  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{$("payPlayer").value=b.dataset.pay;$("paymentForm").scrollIntoView({behavior:"smooth"});});
+    return '<div class="player"><div class="name">'+esc(p.full_name)+'</div>'+
+    '<p class="muted" style="margin:4px 0">'+esc(p.category)+(p.phone?" · 📞 "+esc(p.phone):"")+(p.active?"":" · غير نشيط")+'</p>'+
+    '<p style="margin:8px 0">الاشتراك: '+(s.monthly?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
+    ' &nbsp;لصورنص: '+(!s.season?'<span class="badge warn">ضبط الموسم</span>':s.insurance?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+'</p>'+
+    '<p class="muted" style="margin:4px 0">الاستحقاق الجاي: <strong>'+esc(fmtDate(s.nextDue))+'</strong>'+(s.overdue?' <span class="badge bad">⏰ متأخر</span>':"")+'</p>'+
+    '<div class="row"><button class="btn primary" data-pay="'+esc(p.id)+'">💰 خلّص</button>'+
+    '<button class="btn" data-edit-player="'+esc(p.id)+'">✏️ تعديل</button>'+
+    '<button class="btn danger" data-delete-player="'+esc(p.id)+'">🗑️ حذف</button></div></div>';
+  }).join(""):'<div class="card"><p class="muted" style="margin:0">ما لقينا حتى لاعب. جرّب تبدّل البحث ولا التصفية.</p></div>';
+  bindPayButtons();
   document.querySelectorAll("[data-edit-player]").forEach(b=>b.onclick=()=>editPlayer(b.dataset.editPlayer));
   document.querySelectorAll("[data-delete-player]").forEach(b=>b.onclick=()=>deletePlayer(b.dataset.deletePlayer));
+}
+
+function bindPayButtons(){
+  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{
+    openSection("paymentsSection");$("payPlayer").value=b.dataset.pay;syncPaymentDefaults();openForm("paymentFormWrap");
+  });
+}
+function renderPaymentsOverview(){
+  const active=state.players.filter(p=>p.active);
+  if(!active.length){$("paymentsOverview").innerHTML='<div class="card"><p class="muted" style="margin:0">ما كاين حتى لاعب دابا. زيد اللاعبين من قسم اللاعبون.</p></div>';return;}
+  const paid=active.filter(p=>playerStatus(p).monthly);
+  const unpaid=active.filter(p=>!playerStatus(p).monthly);
+  const line=p=>{const s=playerStatus(p);
+    return '<div class="player"><div class="name">'+esc(p.full_name)+'</div>'+
+    '<p class="muted" style="margin:4px 0">'+esc(p.category)+' · الاستحقاق: '+esc(fmtDate(s.nextDue))+(s.overdue?' <span class="badge bad">⏰ متأخر</span>':"")+'</p>'+
+    (s.monthly?'<span class="badge ok">خلّص هاد الشهر ✅</span>'
+      :'<div class="row"><button class="btn primary" data-pay="'+esc(p.id)+'">💰 سجّل أنه خلّص</button></div>')+'</div>';};
+  $("paymentsOverview").innerHTML=
+    '<h3>❌ مازال ما خلّصو ('+unpaid.length+')</h3>'+(unpaid.length?unpaid.map(line).join(""):'<div class="card"><p class="muted" style="margin:0">كلشي خلّص هاد الشهر 🎉</p></div>')+
+    '<h3 style="margin-top:24px">✅ خلّصو ('+paid.length+')</h3>'+(paid.length?paid.map(line).join(""):'<div class="card"><p class="muted" style="margin:0">حتى واحد مازال ما خلّص هاد الشهر.</p></div>');
+  bindPayButtons();
 }
 function editPlayer(id){
   const p=state.players.find(x=>x.id===id);if(!p)return;
   $("playerId").value=p.id;$("pName").value=p.full_name;$("pAge").value=p.age||"";$("pCategory").value=p.category;
-  $("pPhone").value=p.phone||"";$("pGuardian").value=p.guardian_name||"";$("pPosition").value=p.position||"";
-  $("pSize").value=p.shirt_size||"";$("pNumber").value=p.shirt_number||"";$("pJoined").value=p.joined_at||"";
-  $("pActive").value=String(p.active);$("pNotes").value=p.notes||"";
-  $("playerForm").scrollIntoView({behavior:"smooth"});
+  $("pPhone").value=p.phone||"";$("pGuardian").value=p.guardian_name||"";
+  $("pActive").value=String(p.active);
+  $("playerFormTitle").textContent="تعديل: "+p.full_name;openForm("playerFormWrap");
 }
 async function deletePlayer(id){
   if(!confirm("تحذف هاد اللاعب وكل الأداء ديالو؟"))return;
@@ -312,7 +392,7 @@ function renderRecentPayments(){
   $("recentPayments").innerHTML=rows.length?"<h3 style='margin-top:22px'>آخر الأداءات</h3>"+rows.map(p=>
     '<p class="muted">'+esc(names[p.player_id]||"لاعب")+" · "+(p.type==="monthly"?"اشتراك شهري":"لصورنص")+
     " · "+esc(p.period)+" · "+esc(money(p.amount))+" · "+esc(fmtDate(p.paid_at))+
-    ' <button class="btn danger small" data-delete-payment="'+esc(p.id)+'">حذف</button></p>'
+    ' <button class="btn danger" data-delete-payment="'+esc(p.id)+'">حذف</button></p>'
   ).join(""):"";
   document.querySelectorAll("[data-delete-payment]").forEach(b=>b.onclick=async()=>{
     if(!confirm("تحذف هاد الأداء؟"))return;
@@ -326,16 +406,16 @@ function renderEvents(){
     ' <span class="badge '+(e.published?"ok":"warn")+'">'+(e.published?"منشور":"غير منشور")+"</span></h3>"+
     '<p class="muted">'+esc(e.category)+" · "+esc(new Intl.DateTimeFormat("ar-MA",{dateStyle:"full",timeStyle:"short"}).format(new Date(e.starts_at)))+
     (e.location?" · "+esc(e.location):"")+(e.notes?"<br>"+esc(e.notes):"")+"</p>"+
-    '<button class="btn small" data-edit-event="'+esc(e.id)+'">تعديل</button> '+
-    '<button class="btn danger small" data-delete-event="'+esc(e.id)+'">حذف</button></div>'
-  ).join(""):'<p class="muted">ما كاين حتى حدث في الجدول دابا.</p>';
+    '<div class="actions"><button class="btn" data-edit-event="'+esc(e.id)+'">✏️ تعديل</button>'+
+    '<button class="btn danger" data-delete-event="'+esc(e.id)+'">🗑️ حذف</button></div></div>'
+  ).join(""):'<div class="card"><p class="muted" style="margin:0">ما كاين حتى حصة ولا مباراة دابا. زيد وحدة بالزر اللي الفوق.</p></div>';
   document.querySelectorAll("[data-edit-event]").forEach(b=>b.onclick=()=>{
     const e=state.events.find(x=>x.id===b.dataset.editEvent);if(!e)return;
-    $("eventId").value=e.id;$("eType").value=e.type;$("eTitle").value=e.title||"";$("eCategory").value=e.category;
+    $("eventId").value=e.id;$("eType").value=e.type;$("eCategory").value=e.category;
     const d=new Date(e.starts_at);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
     $("eStarts").value=d.toISOString().slice(0,16);$("eLocation").value=e.location||"";
-    $("eNotes").value=e.notes||"";$("ePublished").value=String(e.published);
-    $("eventForm").scrollIntoView({behavior:"smooth"});
+    $("ePublished").value=String(e.published);
+    $("eventFormTitle").textContent="تعديل الحصة / المباراة";openForm("eventFormWrap");
   });
   document.querySelectorAll("[data-delete-event]").forEach(b=>b.onclick=async()=>{
     if(!confirm("تحذف هاد الحدث من الجدول؟"))return;
@@ -356,7 +436,7 @@ async function enterApp(){
   if(/type=(recovery|invite)/.test(location.hash)){show("setPasswordView");return;}
   try{
     if(!(await checkAdmin())){show("notAdminView");return;}
-    show("appView");await loadAll();
+    show("appView");openSection("homeView");await loadAll();
   }catch(e){show("loginView");$("loginMsg").textContent="وقع مشكل: "+e.message;}
 }
 
@@ -383,14 +463,11 @@ $("playerForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const row={full_name:$("pName").value.trim(),age:$("pAge").value?Number($("pAge").value):null,
     category:$("pCategory").value,phone:$("pPhone").value.trim()||null,guardian_name:$("pGuardian").value.trim()||null,
-    position:$("pPosition").value.trim()||null,shirt_size:$("pSize").value||null,
-    shirt_number:$("pNumber").value?Number($("pNumber").value):null,
-    joined_at:$("pJoined").value||new Date().toISOString().slice(0,10),
-    active:$("pActive").value==="true",notes:$("pNotes").value.trim()||null};
+    active:$("pActive").value==="true"};
   const id=$("playerId").value;
   const {error}=id?await client.from("players").update(row).eq("id",id):await client.from("players").insert(row);
   if(error){msg(error.message);return;}
-  e.target.reset();$("playerId").value="";msg("تحفظ اللاعب.",true);await loadAll();
+  e.target.reset();$("playerId").value="";closeForm("playerFormWrap");msg("تحفظ اللاعب ✅",true);await loadAll();
 });
 $("paymentForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -398,17 +475,17 @@ $("paymentForm").addEventListener("submit",async e=>{
     amount:Number($("payAmount").value),paid_at:$("payDate").value,due_date:$("payDue").value||null};
   const {error}=await client.from("payments").upsert(row,{onConflict:"player_id,type,period"});
   if(error){msg(error.message);return;}
-  msg("تسجّل الأداء.",true);await loadAll();
+  closeForm("paymentFormWrap");msg("تسجّل الأداء ✅",true);await loadAll();
 });
 $("eventForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const row={type:$("eType").value,title:$("eTitle").value.trim()||null,category:$("eCategory").value,
+  const row={type:$("eType").value,category:$("eCategory").value,
     starts_at:new Date($("eStarts").value).toISOString(),location:$("eLocation").value.trim()||null,
-    notes:$("eNotes").value.trim()||null,published:$("ePublished").value==="true"};
+    published:$("ePublished").value==="true"};
   const id=$("eventId").value;
   const {error}=id?await client.from("schedule_events").update(row).eq("id",id):await client.from("schedule_events").insert(row);
   if(error){msg(error.message);return;}
-  e.target.reset();$("eventId").value="";msg("تحفظ الحدث في الجدول.",true);await loadAll();
+  e.target.reset();$("eventId").value="";closeForm("eventFormWrap");msg("تحفظ في الجدول ✅",true);await loadAll();
 });
 $("settingsForm").addEventListener("submit",async e=>{
   e.preventDefault();

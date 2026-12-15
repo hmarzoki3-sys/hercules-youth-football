@@ -66,9 +66,6 @@ footer{border-top:1px solid rgba(217,169,44,.3);padding:30px 0;color:var(--muted
 <div class="field"><label for="category">الفئة</label><select id="category"><option>الصغار</option><option>الفتيان</option><option>الشباب</option><option>الكبار</option></select></div>
 <div class="field"><label for="phone">رقم التيليفون</label><input id="phone" type="tel" required autocomplete="tel"></div>
 <div class="field"><label for="guardian">اسم الولي (إلا كان قاصر)</label><input id="guardian"></div>
-<div class="field"><label for="position">المركز المفضل</label><input id="position" placeholder="حارس، دفاع، وسط، هجوم..."></div>
-<div class="field"><label for="size">مقاس القميص</label><select id="size"><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
-<div class="field"><label for="number">الرقم المفضل</label><input id="number" type="number" min="1" max="99"></div>
 <div class="full btns" style="justify-content:flex-start;margin-top:4px">
 <button class="btn primary" type="submit" id="submitBtn">صيفط التسجيل بواتساب</button>
 <button class="btn ghost" type="button" id="waBtn">واتساب</button>
@@ -94,10 +91,7 @@ function requestText(){
  "العمر: "+$("age").value,
  "الفئة: "+$("category").value,
  "التيليفون: "+$("phone").value,
- "الولي: "+($("guardian").value||"-"),
- "المركز المفضل: "+($("position").value||"-"),
- "مقاس القميص: "+$("size").value,
- "الرقم المفضل: "+($("number").value||"-")].join("\n");
+ "الولي: "+($("guardian").value||"-")].join("\n");
 }
 function openWhatsApp(){
  window.open("https://wa.me/212619973848?text="+encodeURIComponent(requestText()),"_blank");
@@ -131,9 +125,6 @@ $("regForm").addEventListener("submit",async e=>{
    category:$("category").value,
    phone:$("phone").value.trim(),
    guardian_name:$("guardian").value.trim()||null,
-   position:$("position").value.trim()||null,
-   shirt_size:$("size").value,
-   preferred_number:$("number").value?Number($("number").value):null,
    status:"pending"
  });
  btn.disabled=false;

@@ -172,6 +172,7 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 <button class="chip" type="button" data-status="unpaid">❌ مازال</button>
 <button class="chip" type="button" data-status="overdue">⏰ متأخر</button>
 <button class="chip" type="button" data-status="insurance-unpaid">🛡️ لصورنص مازال</button>
+<button class="chip" type="button" data-status="joining-unpaid">🤝 الانخراط مازال</button>
 </div>
 <div id="playersBody"></div>
 </section>
@@ -184,6 +185,7 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 <button class="chip" type="button" data-pay-status="unpaid">❌ مازال ما خلّصو</button>
 <button class="chip" type="button" data-pay-status="paid">✅ خلّصو</button>
 <button class="chip" type="button" data-pay-status="overdue">⏰ متأخرون</button>
+<button class="chip" type="button" data-pay-status="joining-unpaid">🤝 الانخراط مازال</button>
 </div>
 <div id="paymentsOverview"></div>
 <button class="btn primary big" type="button" id="addPaymentBtn">➕ سجّل أداء</button>
@@ -191,7 +193,7 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 <h3>سجّل أداء جديد</h3>
 <form id="paymentForm">
 <div class="field"><label>اللاعب</label><select id="payPlayer" required></select></div>
-<div class="field"><label>شنو خلّص؟</label><select id="payType"><option value="monthly">الاشتراك الشهري</option><option value="insurance">لصورنص</option></select></div>
+<div class="field"><label>شنو خلّص؟</label><select id="payType"><option value="monthly">الاشتراك الشهري</option><option value="joining">🤝 الانخراط</option><option value="insurance">لصورنص</option></select></div>
 <div class="field hidden"><label>الفترة / الموسم</label><input id="payPeriod" required placeholder="2026-12 ولا 2026-2027"></div>
 <div class="field"><label>المبلغ (درهم)</label><input id="payAmount" type="number" min="0" step="0.01" required></div>
 <div class="field"><label>نهار الأداء</label><input id="payDate" type="date" required></div>
@@ -252,6 +254,7 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 <div class="card">
 <form id="settingsForm">
 <div class="field"><label>الاشتراك الشهري (درهم)</label><input id="sMonthly" type="number" min="0" step="0.01" placeholder="ضبط المبلغ"></div>
+<div class="field"><label>الانخراط (درهم)</label><input id="sJoining" type="number" min="0" step="0.01" placeholder="ضبط المبلغ"></div>
 <div class="field"><label>لصورنص (درهم)</label><input id="sInsurance" type="number" min="0" step="0.01" placeholder="ضبط المبلغ"></div>
 <div class="field"><label>الموسم</label><input id="sSeason" placeholder="2026-2027"></div>
 <div class="field"><label>نهار الاستحقاق الشهري</label><input id="sDueDay" type="number" min="1" max="28" value="1"></div>
@@ -293,15 +296,22 @@ function money(v){return v==null||v===""?"-":Number(v).toLocaleString("ar-MA")+"
 function paymentFor(playerId,type,period){
   return state.payments.find(p=>p.player_id===playerId&&p.type===type&&p.period===period);
 }
+function payTypeLabel(type){
+  return type==="monthly"?"الاشتراك الشهري":type==="joining"?"🤝 الانخراط":"لصورنص";
+}
+function joiningPeriod(){
+  return state.settings.season||String(new Date().getFullYear());
+}
 function playerStatus(p){
   const period=periodOf(),today=new Date();today.setHours(0,0,0,0);
   const monthly=paymentFor(p.id,"monthly",period);
   const season=state.settings.season||"";
   const insurance=season?paymentFor(p.id,"insurance",season):null;
+  const joining=paymentFor(p.id,"joining",joiningPeriod());
   const nextDue=monthly?dueDate(addMonths(period,1)):dueDate(period);
   const overdue=!monthly&&today>dueDate(period);
   const insuranceOverdue=Boolean(season&&!insurance&&state.settings.insurance_due_date&&today>new Date(state.settings.insurance_due_date+"T00:00:00"));
-  return {period,monthly,season,insurance,nextDue,overdue,insuranceOverdue};
+  return {period,monthly,season,insurance,joining,nextDue,overdue,insuranceOverdue};
 }
 function show(id){
   ["setupView","loginView","setPasswordView","notAdminView","appView"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
@@ -393,12 +403,14 @@ function incomeData(){
   const rows=state.payments.filter(p=>String(p.paid_at||"").slice(0,7)===month);
   const sum=list=>list.reduce((s,p)=>s+Number(p.amount||0),0);
   const monthly=rows.filter(p=>p.type==="monthly");
+  const joining=rows.filter(p=>p.type==="joining");
   const insurance=rows.filter(p=>p.type==="insurance");
   const players=list=>new Set(list.map(p=>p.player_id)).size;
   const expenseRows=(state.expenses||[]).filter(e=>String(e.spent_at||"").slice(0,7)===month);
   const expensesTotal=expenseRows.reduce((s,e)=>s+Number(e.amount||0),0);
   return {month,rows,total:sum(rows),expenseRows,expensesTotal,remaining:sum(rows)-expensesTotal,
     monthly:{total:sum(monthly),players:players(monthly)},
+    joining:{total:sum(joining),players:players(joining)},
     insurance:{total:sum(insurance),players:players(insurance)}};
 }
 function monthLabel(month){
@@ -411,6 +423,7 @@ function renderIncome(){
   const card=(label,value,sub)=>'<div class="card" style="margin:0;text-align:center"><div class="stat">'+esc(value)+'</div><p class="muted" style="margin:4px 0 0">'+esc(label)+(sub?"<br>"+esc(sub):"")+"</p></div>";
   $("incomeSummary").innerHTML='<div class="grid">'+
     card("مداخيل الاشتراكات",money(d.monthly.total),d.monthly.players+" لاعب")+
+    card("مداخيل الانخراط",money(d.joining.total),d.joining.players+" لاعب")+
     card("مداخيل لصورنص",money(d.insurance.total),d.insurance.players+" لاعب")+
     card("💵 مجموع المداخيل",money(d.total),"")+
     card("🧾 المصاريف",money(d.expensesTotal),"")+
@@ -418,7 +431,7 @@ function renderIncome(){
     (state.expensesError?'<div class="card"><p class="muted" style="margin:0">المصاريف مازال ما مفعّلاش: خاص جدول المصاريف يتزاد في قاعدة البيانات (supabase/schema.sql). المداخيل خدامة عادي.</p></div>':"");
   $("incomePayments").innerHTML=d.rows.length?d.rows.map(p=>
     '<div class="player"><div class="name">'+esc(names[p.player_id]||"لاعب")+'</div>'+
-    '<p class="muted" style="margin:4px 0">'+(p.type==="monthly"?"الاشتراك الشهري":"لصورنص")+
+    '<p class="muted" style="margin:4px 0">'+payTypeLabel(p.type)+
     " · "+esc(money(p.amount))+" · "+esc(fmtDate(p.paid_at))+"</p></div>"
   ).join(""):'<div class="card"><p class="muted" style="margin:0">ما كاين حتى أداء هاد الشهر دابا.</p></div>';
   const byMonth={};
@@ -512,6 +525,7 @@ function renderPlayers(){
     if(f==="unpaid"&&s.monthly)return false;
     if(f==="overdue"&&!s.overdue)return false;
     if(f==="insurance-unpaid"&&(!s.season||s.insurance))return false;
+    if(f==="joining-unpaid"&&s.joining)return false;
     return true;
   });
   $("playersBody").innerHTML=rows.length?rows.map(p=>{
@@ -521,6 +535,7 @@ function renderPlayers(){
     (p.guardian_name?"<br>اسم ولي الأمر: "+esc(p.guardian_name):"")+
     (p.phone?"<br>نمرة ولي الأمر: 📞 "+esc(p.phone):"")+'</p>'+
     '<p style="margin:8px 0">الاشتراك: '+(s.monthly?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
+    ' &nbsp;الانخراط: '+(s.joining?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
     ' &nbsp;لصورنص: '+(!s.season?'<span class="badge warn">ضبط الموسم</span>':s.insurance?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+'</p>'+
     '<p class="muted" style="margin:4px 0">الاستحقاق الجاي: <strong>'+esc(fmtDate(s.nextDue))+'</strong>'+(s.overdue?' <span class="badge bad">⏰ متأخر</span>':"")+'</p>'+
     '<div class="row"><button class="btn primary" data-pay="'+esc(p.id)+'">💰 خلّص</button>'+
@@ -534,7 +549,9 @@ function renderPlayers(){
 
 function bindPayButtons(){
   document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{
-    openSection("paymentsSection");$("payPlayer").value=b.dataset.pay;syncPaymentDefaults();openForm("paymentFormWrap");
+    openSection("paymentsSection");$("payPlayer").value=b.dataset.pay;
+    if(b.dataset.payType)$("payType").value=b.dataset.payType;
+    syncPaymentDefaults();openForm("paymentFormWrap");
   });
 }
 function renderPaymentsOverview(){
@@ -544,15 +561,25 @@ function renderPaymentsOverview(){
   const paid=active.filter(p=>playerStatus(p).monthly);
   const unpaid=active.filter(p=>!playerStatus(p).monthly);
   const overdue=active.filter(p=>playerStatus(p).overdue);
+  const joiningUnpaid=active.filter(p=>!playerStatus(p).joining);
   const line=p=>{const s=playerStatus(p);
     return '<div class="player"><div class="name">'+esc(p.full_name)+'</div>'+
     '<p class="muted" style="margin:4px 0">'+esc(p.category)+' · الاستحقاق: '+esc(fmtDate(s.nextDue))+(s.overdue?' <span class="badge bad">⏰ متأخر</span>':"")+'</p>'+
+    '<p style="margin:8px 0">الاشتراك: '+(s.monthly?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
+    ' &nbsp;الانخراط: '+(s.joining?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
+    ' &nbsp;لصورنص: '+(!s.season?'<span class="badge warn">ضبط الموسم</span>':s.insurance?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+'</p>'+
     (s.monthly?'<span class="badge ok">خلّص هاد الشهر ✅</span>'
-      :'<div class="row"><button class="btn primary" data-pay="'+esc(p.id)+'">💰 سجّل أنه خلّص</button></div>')+'</div>';};
+      :'<div class="row"><button class="btn primary" data-pay="'+esc(p.id)+'" data-pay-type="monthly">💰 سجّل أنه خلّص</button></div>')+'</div>';};
+  const joiningLine=p=>{const s=playerStatus(p);
+    return '<div class="player"><div class="name">'+esc(p.full_name)+'</div>'+
+    '<p class="muted" style="margin:4px 0">'+esc(p.category)+'</p>'+
+    '<p style="margin:8px 0">الانخراط: <span class="badge bad">مازال ❌</span></p>'+
+    '<div class="row"><button class="btn primary" data-pay="'+esc(p.id)+'" data-pay-type="joining">🤝 سجّل الانخراط</button></div></div>';};
   const unpaidBlock='<h3>❌ مازال ما خلّصو ('+unpaid.length+')</h3>'+(unpaid.length?unpaid.map(line).join(""):'<div class="card"><p class="muted" style="margin:0">كلشي خلّص هاد الشهر 🎉</p></div>');
   const paidBlock='<h3 style="margin-top:24px">✅ خلّصو ('+paid.length+')</h3>'+(paid.length?paid.map(line).join(""):'<div class="card"><p class="muted" style="margin:0">حتى واحد مازال ما خلّص هاد الشهر.</p></div>');
   const overdueBlock='<h3>⏰ متأخرون ('+overdue.length+')</h3>'+(overdue.length?overdue.map(line).join(""):'<div class="card"><p class="muted" style="margin:0">ما كاين حتى واحد متأخر 🎉</p></div>');
-  $("paymentsOverview").innerHTML=f==="paid"?paidBlock:f==="unpaid"?unpaidBlock:f==="overdue"?overdueBlock:unpaidBlock+paidBlock;
+  const joiningBlock='<h3>🤝 الانخراط مازال ('+joiningUnpaid.length+')</h3>'+(joiningUnpaid.length?joiningUnpaid.map(joiningLine).join(""):'<div class="card"><p class="muted" style="margin:0">كلشي خلّص الانخراط 🎉</p></div>');
+  $("paymentsOverview").innerHTML=f==="paid"?paidBlock:f==="unpaid"?unpaidBlock:f==="overdue"?overdueBlock:f==="joining-unpaid"?joiningBlock:unpaidBlock+paidBlock;
   bindPayButtons();
 }
 function editPlayer(id){
@@ -576,17 +603,17 @@ function renderPaymentForm(){
 }
 function syncPaymentDefaults(){
   const type=$("payType").value;
-  $("payPeriod").value=type==="monthly"?periodOf():(state.settings.season||"");
-  const amount=type==="monthly"?state.settings.monthly_fee:state.settings.insurance_fee;
+  $("payPeriod").value=type==="monthly"?periodOf():type==="joining"?joiningPeriod():(state.settings.season||"");
+  const amount=type==="monthly"?state.settings.monthly_fee:type==="joining"?state.settings.joining_fee:state.settings.insurance_fee;
   $("payAmount").value=amount??"";
   $("payDate").value=new Date().toISOString().slice(0,10);
-  $("payDue").value=type==="monthly"?dueDate(periodOf()).toISOString().slice(0,10):(state.settings.insurance_due_date||"");
+  $("payDue").value=type==="monthly"?dueDate(periodOf()).toISOString().slice(0,10):type==="joining"?"":(state.settings.insurance_due_date||"");
 }
 function renderRecentPayments(){
   const names=Object.fromEntries(state.players.map(p=>[p.id,p.full_name]));
   const rows=state.payments.slice(0,15);
   $("recentPayments").innerHTML=rows.length?"<h3 style='margin-top:22px'>آخر الأداءات</h3>"+rows.map(p=>
-    '<p class="muted">'+esc(names[p.player_id]||"لاعب")+" · "+(p.type==="monthly"?"اشتراك شهري":"لصورنص")+
+    '<p class="muted">'+esc(names[p.player_id]||"لاعب")+" · "+payTypeLabel(p.type)+
     " · "+esc(p.period)+" · "+esc(money(p.amount))+" · "+esc(fmtDate(p.paid_at))+
     ' <button class="btn danger" data-delete-payment="'+esc(p.id)+'">حذف</button></p>'
   ).join(""):"";
@@ -621,6 +648,7 @@ function renderEvents(){
 }
 function renderSettings(){
   $("sMonthly").value=state.settings.monthly_fee??"";
+  $("sJoining").value=state.settings.joining_fee??"";
   $("sInsurance").value=state.settings.insurance_fee??"";
   $("sSeason").value=state.settings.season||"";
   $("sDueDay").value=state.settings.monthly_due_day||1;
@@ -706,6 +734,7 @@ $("eventForm").addEventListener("submit",async e=>{
 $("settingsForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const row={monthly_fee:$("sMonthly").value?Number($("sMonthly").value):null,
+    joining_fee:$("sJoining").value?Number($("sJoining").value):null,
     insurance_fee:$("sInsurance").value?Number($("sInsurance").value):null,
     season:$("sSeason").value.trim()||null,monthly_due_day:Number($("sDueDay").value||1),
     insurance_due_date:$("sInsuranceDue").value||null};

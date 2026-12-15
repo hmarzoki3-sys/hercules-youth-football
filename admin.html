@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>الإدارة — جمعية شباب هيركوليس لكرة القدم</title>
+<style>
+:root{--blue:#062b6f;--gold:#d9a92c;--gold2:#f3cd62;--dark:#050914;--card:#0c1730;--text:#f7f9ff;--muted:#b9c6e4;--bad:#ff7b7b;--ok:#62d99a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -10%,#1448a3 0,transparent 60%),linear-gradient(180deg,#04122e,#050914);color:var(--text)}
+.wrap{width:min(1180px,94%);margin:auto;padding:22px 0 60px}a{color:var(--gold2)}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid rgba(217,169,44,.35);padding-bottom:16px}
+h1{margin:0;font-size:clamp(1.5rem,4vw,2.4rem)}h2{margin:30px 0 14px;color:var(--gold2)}h3{margin:0 0 8px}
+.muted{color:var(--muted);line-height:1.9}.card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(217,169,44,.3);border-radius:20px;padding:20px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.stat{font-size:2rem;font-weight:900;color:var(--gold2)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}label{font-weight:800;color:var(--gold2)}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#08142e;color:var(--text);font:inherit}
+.btn{display:inline-block;padding:11px 18px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold2);font-weight:900;cursor:pointer;font:inherit}
+.btn.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#201600}.btn.danger{border-color:var(--bad);color:var(--bad)}.btn.small{padding:6px 12px;font-size:.9rem}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden}th,td{padding:11px;text-align:right;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}th{color:var(--gold2)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:800;font-size:.85rem}.ok{background:rgba(98,217,154,.15);color:var(--ok)}.bad{background:rgba(255,123,123,.15);color:var(--bad)}.warn{background:rgba(243,205,98,.15);color:var(--gold2)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.toolbar input,.toolbar select{width:auto;min-width:180px;flex:1}
+.msg{padding:14px;border-radius:14px;background:rgba(243,205,98,.12);border:1px solid rgba(243,205,98,.45);line-height:1.9}.error{color:var(--bad)}.success{color:var(--ok)}
+.hidden{display:none!important}code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;border-radius:7px}
+@media(max-width:760px){table{font-size:.9rem}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div><h1>⚽ إدارة جمعية شباب هيركوليس</h1><p class="muted">التسجيلات، اللاعبون، الاشتراك الشهري، لصورنص، وجدول التدريب والمباريات.</p></div>
+<div><a href="index.html">الموقع العمومي</a> <button id="signOutBtn" class="btn small hidden" type="button">تسجيل الخروج</button></div>
+</header>
+
+<div id="setupView" class="card hidden">
+<h2>خاص إعداد Supabase أولاً</h2>
+<p class="muted">قاعدة البيانات مازال ما مربوطاش. صايب مشروع Supabase، شغّل <code>supabase/schema.sql</code>، صايب مستخدم الإدارة، زيدو في <code>app_admins</code>، ومن بعد عمّر <code>config.js</code> بـ Project URL و anon public key. الشرح الكامل في README.</p>
+</div>
+
+<div id="loginView" class="card hidden">
+<h2>دخول الإدارة</h2>
+<form id="loginForm">
+<div class="field"><label for="loginEmail">الإيميل</label><input id="loginEmail" type="email" required autocomplete="username" value="hamzart251@gmail.com"></div>
+<div class="field"><label for="loginPassword">كلمة السر</label><input id="loginPassword" type="password" required autocomplete="current-password"></div>
+<div class="field" style="justify-content:end"><button class="btn primary" type="submit">دخول</button></div>
+</form>
+<p id="loginMsg" class="muted" aria-live="polite"></p>
+</div>
+
+<div id="notAdminView" class="card hidden">
+<h2>هاد الحساب ماشي إدارة</h2>
+<p class="muted">تسجلتي بنجاح، ولكن هاد المستخدم مازال ما تزادش في جدول <code>app_admins</code>. شغّل سطر الإضافة اللي في آخر <code>supabase/schema.sql</code> في SQL Editor، ومن بعد عاود الدخول.</p>
+</div>
+
+<main id="appView" class="hidden">
+<p id="appMsg" aria-live="polite"></p>
+
+<section><h2>نظرة عامة</h2><div class="grid" id="stats"></div></section>
+
+<section><h2>طلبات التسجيل الجديدة</h2><div id="registrations"></div></section>
+
+<section><h2>اللاعبون والأداء</h2>
+<div class="toolbar">
+<input id="search" type="search" placeholder="قلّب بالاسم ولا التيليفون...">
+<select id="filterCategory"><option value="">جميع الفئات</option><option>الصغار</option><option>الفتيان</option><option>الشباب</option><option>الكبار</option></select>
+<select id="filterStatus">
+<option value="">جميع الحالات</option>
+<option value="paid">خلّص هاد الشهر</option>
+<option value="unpaid">مازال ما خلّص هاد الشهر</option>
+<option value="overdue">متأخر</option>
+<option value="insurance-unpaid">مازال ما خلّص لصورنص</option>
+</select>
+</div>
+<div style="overflow:auto"><table>
+<thead><tr><th>اللاعب</th><th>الفئة</th><th>الاشتراك الشهري</th><th>لصورنص</th><th>الاستحقاق الجاي</th><th>إجراءات</th></tr></thead>
+<tbody id="playersBody"></tbody>
+</table></div>
+</section>
+
+<section class="card"><h2 style="margin-top:0">إضافة / تعديل لاعب</h2>
+<form id="playerForm">
+<input type="hidden" id="playerId">
+<div class="field"><label>الاسم الكامل</label><input id="pName" required></div>
+<div class="field"><label>العمر</label><input id="pAge" type="number" min="4" max="60"></div>
+<div class="field"><label>الفئة</label><select id="pCategory"><option>الصغار</option><option>الفتيان</option><option>الشباب</option><option>الكبار</option></select></div>
+<div class="field"><label>التيليفون</label><input id="pPhone" type="tel"></div>
+<div class="field"><label>الولي</label><input id="pGuardian"></div>
+<div class="field"><label>المركز</label><input id="pPosition"></div>
+<div class="field"><label>مقاس القميص</label><select id="pSize"><option value="">-</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+<div class="field"><label>رقم القميص</label><input id="pNumber" type="number" min="1" max="99"></div>
+<div class="field"><label>تاريخ الانضمام</label><input id="pJoined" type="date"></div>
+<div class="field"><label>نشيط</label><select id="pActive"><option value="true">نعم</option><option value="false">لا</option></select></div>
+<div class="field"><label>ملاحظات</label><input id="pNotes"></div>
+<div class="field" style="justify-content:end"><button class="btn primary" type="submit">حفظ اللاعب</button></div>
+</form></section>
+
+<section class="card"><h2 style="margin-top:0">تسجيل أداء</h2>
+<form id="paymentForm">
+<div class="field"><label>اللاعب</label><select id="payPlayer" required></select></div>
+<div class="field"><label>النوع</label><select id="payType"><option value="monthly">الاشتراك الشهري</option><option value="insurance">لصورنص</option></select></div>
+<div class="field"><label>الفترة / الموسم</label><input id="payPeriod" required placeholder="2026-12 ولا 2026-2027"></div>
+<div class="field"><label>المبلغ (درهم)</label><input id="payAmount" type="number" min="0" step="0.01" required></div>
+<div class="field"><label>تاريخ الأداء</label><input id="payDate" type="date" required></div>
+<div class="field"><label>تاريخ الاستحقاق</label><input id="payDue" type="date"></div>
+<div class="field" style="justify-content:end"><button class="btn primary" type="submit">تسجيل الأداء</button></div>
+</form>
+<div id="recentPayments"></div>
+</section>
+
+<section><h2>جدول التدريب والمباريات</h2>
+<div class="card"><form id="eventForm">
+<input type="hidden" id="eventId">
+<div class="field"><label>النوع</label><select id="eType"><option value="training">حصة تدريب</option><option value="match">مباراة</option></select></div>
+<div class="field"><label>العنوان</label><input id="eTitle" placeholder="مثال: تدريب الشباب / مباراة ودية"></div>
+<div class="field"><label>الفئة</label><select id="eCategory"><option>جميع الفئات</option><option>الصغار</option><option>الفتيان</option><option>الشباب</option><option>الكبار</option></select></div>
+<div class="field"><label>النهار والوقت</label><input id="eStarts" type="datetime-local" required></div>
+<div class="field"><label>المكان</label><input id="eLocation"></div>
+<div class="field"><label>ملاحظات</label><input id="eNotes"></div>
+<div class="field"><label>منشور للأعضاء</label><select id="ePublished"><option value="true">نعم</option><option value="false">لا</option></select></div>
+<div class="field" style="justify-content:end"><button class="btn primary" type="submit">حفظ في الجدول</button></div>
+</form></div>
+<div id="events"></div>
+</section>
+
+<section class="card"><h2 style="margin-top:0">الإعدادات</h2>
+<form id="settingsForm">
+<div class="field"><label>الاشتراك الشهري (درهم)</label><input id="sMonthly" type="number" min="0" step="0.01" placeholder="ضبط المبلغ"></div>
+<div class="field"><label>لصورنص (درهم)</label><input id="sInsurance" type="number" min="0" step="0.01" placeholder="ضبط المبلغ"></div>
+<div class="field"><label>الموسم</label><input id="sSeason" placeholder="2026-2027"></div>
+<div class="field"><label>نهار الاستحقاق الشهري</label><input id="sDueDay" type="number" min="1" max="28" value="1"></div>
+<div class="field"><label>تاريخ استحقاق لصورنص</label><input id="sInsuranceDue" type="date"></div>
+<div class="field" style="justify-content:end"><button class="btn primary" type="submit">حفظ الإعدادات</button></div>
+</form></section>
+</main>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $=id=>document.getElementById(id);
+const cfg=window.HERCULES_SUPABASE||{};
+const configured=Boolean(cfg.url&&cfg.anonKey&&window.supabase);
+let client=null,state={settings:{},registrations:[],players:[],payments:[],events:[]};
+
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function msg(text,ok){const el=$("appMsg");el.textContent=text||"";el.className=ok?"success":"error";}
+function periodOf(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
+function dueDate(period){
+  const [y,m]=period.split("-").map(Number);
+  return new Date(y,m-1,Number(state.settings.monthly_due_day||1));
+}
+function addMonths(period,n){
+  const [y,m]=period.split("-").map(Number);const d=new Date(y,m-1+n,1);return periodOf(d);
+}
+function fmtDate(d){return d?new Intl.DateTimeFormat("ar-MA",{dateStyle:"medium"}).format(new Date(d)):"-";}
+function money(v){return v==null||v===""?"-":Number(v).toLocaleString("ar-MA")+" درهم";}
+function paymentFor(playerId,type,period){
+  return state.payments.find(p=>p.player_id===playerId&&p.type===type&&p.period===period);
+}
+function playerStatus(p){
+  const period=periodOf(),today=new Date();today.setHours(0,0,0,0);
+  const monthly=paymentFor(p.id,"monthly",period);
+  const season=state.settings.season||"";
+  const insurance=season?paymentFor(p.id,"insurance",season):null;
+  const nextDue=monthly?dueDate(addMonths(period,1)):dueDate(period);
+  const overdue=!monthly&&today>dueDate(period);
+  const insuranceOverdue=Boolean(season&&!insurance&&state.settings.insurance_due_date&&today>new Date(state.settings.insurance_due_date+"T00:00:00"));
+  return {period,monthly,season,insurance,nextDue,overdue,insuranceOverdue};
+}
+function show(id){
+  ["setupView","loginView","notAdminView","appView"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+  $("signOutBtn").classList.toggle("hidden",id==="setupView"||id==="loginView");
+}
+async function checkAdmin(){
+  const {data,error}=await client.rpc("is_admin");
+  if(error)throw error;
+  return data===true;
+}
+async function loadAll(){
+  const [settings,registrations,players,payments,events]=await Promise.all([
+    client.from("settings").select("*").eq("id",1).single(),
+    client.from("registrations").select("*").order("created_at",{ascending:false}),
+    client.from("players").select("*").order("full_name"),
+    client.from("payments").select("*").order("paid_at",{ascending:false}),
+    client.from("schedule_events").select("*").order("starts_at",{ascending:true})
+  ]);
+  for(const r of [settings,registrations,players,payments,events])if(r.error)throw r.error;
+  state={settings:settings.data||{},registrations:registrations.data||[],players:players.data||[],payments:payments.data||[],events:events.data||[]};
+  renderAll();
+}
+function renderAll(){renderStats();renderRegistrations();renderPlayers();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
+function renderStats(){
+  const active=state.players.filter(p=>p.active);
+  const pending=state.registrations.filter(r=>r.status==="pending").length;
+  const paid=active.filter(p=>playerStatus(p).monthly).length;
+  const overdue=active.filter(p=>playerStatus(p).overdue).length;
+  const collected=state.payments.filter(p=>p.type==="monthly"&&p.period===periodOf()).reduce((s,p)=>s+Number(p.amount||0),0);
+  const cards=[["اللاعبون النشيطون",active.length],["طلبات جديدة",pending],["خلّصو هاد الشهر",paid+" / "+active.length],["متأخرون",overdue],["مجموع اشتراكات الشهر",money(collected)]];
+  $("stats").innerHTML=cards.map(c=>'<div class="card"><div class="stat">'+esc(c[1])+'</div><p class="muted">'+esc(c[0])+"</p></div>").join("");
+}
+function renderRegistrations(){
+  const pending=state.registrations.filter(r=>r.status==="pending");
+  $("registrations").innerHTML=pending.length?pending.map(r=>
+    '<div class="card"><h3>'+esc(r.full_name)+' <span class="badge warn">جديد</span></h3>'+
+    '<p class="muted">'+esc(r.category)+" · العمر "+esc(r.age)+" · "+esc(r.phone)+
+    (r.guardian_name?" · الولي: "+esc(r.guardian_name):"")+
+    (r.position?" · المركز: "+esc(r.position):"")+
+    (r.shirt_size?" · المقاس: "+esc(r.shirt_size):"")+
+    (r.preferred_number?" · الرقم المفضل: "+esc(r.preferred_number):"")+
+    "<br>توصلنا بيه: "+esc(fmtDate(r.created_at))+"</p>"+
+    '<button class="btn primary small" data-approve="'+esc(r.id)+'">قبول وإضافة كلاعب</button> '+
+    '<button class="btn danger small" data-reject="'+esc(r.id)+'">رفض</button></div>'
+  ).join(""):'<p class="muted">ما كاين حتى طلب جديد دابا.</p>';
+  document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>approveRegistration(b.dataset.approve));
+  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>rejectRegistration(b.dataset.reject));
+}
+async function approveRegistration(id){
+  const r=state.registrations.find(x=>x.id===id);if(!r)return;
+  const {error}=await client.from("players").insert({
+    registration_id:r.id,full_name:r.full_name,age:r.age,category:r.category,phone:r.phone,
+    guardian_name:r.guardian_name,position:r.position,shirt_size:r.shirt_size,
+    shirt_number:r.preferred_number,active:true
+  });
+  if(error){msg("ما قدرناش نضيفو اللاعب: "+error.message);return;}
+  const up=await client.from("registrations").update({status:"approved"}).eq("id",id);
+  if(up.error){msg("تزاد اللاعب، ولكن ما تبدلاتش حالة الطلب: "+up.error.message);return;}
+  msg("تم قبول "+r.full_name+" وتزاد في اللاعبين.",true);await loadAll();
+}
+async function rejectRegistration(id){
+  if(!confirm("ترفض هاد طلب التسجيل؟"))return;
+  const {error}=await client.from("registrations").update({status:"rejected"}).eq("id",id);
+  if(error){msg(error.message);return;}
+  msg("ترفض الطلب.",true);await loadAll();
+}
+function renderPlayers(){
+  const q=$("search").value.trim().toLowerCase(),cat=$("filterCategory").value,f=$("filterStatus").value;
+  const rows=state.players.filter(p=>{
+    const s=playerStatus(p);
+    if(q&&!(p.full_name+" "+(p.phone||"")).toLowerCase().includes(q))return false;
+    if(cat&&p.category!==cat)return false;
+    if(f==="paid"&&!s.monthly)return false;
+    if(f==="unpaid"&&s.monthly)return false;
+    if(f==="overdue"&&!s.overdue)return false;
+    if(f==="insurance-unpaid"&&(!s.season||s.insurance))return false;
+    return true;
+  });
+  $("playersBody").innerHTML=rows.length?rows.map(p=>{
+    const s=playerStatus(p);
+    return "<tr><td><strong>"+esc(p.full_name)+"</strong><br><span class='muted'>"+esc(p.phone||"-")+(p.active?"":" · غير نشيط")+"</span></td>"+
+    "<td>"+esc(p.category)+"</td>"+
+    "<td>"+(s.monthly?'<span class="badge ok">خلّص ✓</span><br>'+esc(money(s.monthly.amount))+" · "+esc(fmtDate(s.monthly.paid_at)):'<span class="badge bad">مازال ما خلّص</span>')+"</td>"+
+    "<td>"+(!s.season?'<span class="badge warn">ضبط الموسم</span>':s.insurance?'<span class="badge ok">خلّص ✓</span><br>'+esc(money(s.insurance.amount)):'<span class="badge bad">مازال ما خلّص</span>')+"</td>"+
+    "<td>"+esc(fmtDate(s.nextDue))+(s.overdue?' <span class="badge bad">متأخر</span>':"")+"</td>"+
+    '<td><button class="btn small" data-pay="'+esc(p.id)+'">تسجيل أداء</button> '+
+    '<button class="btn small" data-edit-player="'+esc(p.id)+'">تعديل</button> '+
+    '<button class="btn danger small" data-delete-player="'+esc(p.id)+'">حذف</button></td></tr>';
+  }).join(""):'<tr><td colspan="6" class="muted">ما لقينا حتى لاعب بهاد التصفية.</td></tr>';
+  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{$("payPlayer").value=b.dataset.pay;$("paymentForm").scrollIntoView({behavior:"smooth"});});
+  document.querySelectorAll("[data-edit-player]").forEach(b=>b.onclick=()=>editPlayer(b.dataset.editPlayer));
+  document.querySelectorAll("[data-delete-player]").forEach(b=>b.onclick=()=>deletePlayer(b.dataset.deletePlayer));
+}
+function editPlayer(id){
+  const p=state.players.find(x=>x.id===id);if(!p)return;
+  $("playerId").value=p.id;$("pName").value=p.full_name;$("pAge").value=p.age||"";$("pCategory").value=p.category;
+  $("pPhone").value=p.phone||"";$("pGuardian").value=p.guardian_name||"";$("pPosition").value=p.position||"";
+  $("pSize").value=p.shirt_size||"";$("pNumber").value=p.shirt_number||"";$("pJoined").value=p.joined_at||"";
+  $("pActive").value=String(p.active);$("pNotes").value=p.notes||"";
+  $("playerForm").scrollIntoView({behavior:"smooth"});
+}
+async function deletePlayer(id){
+  if(!confirm("تحذف هاد اللاعب وكل الأداء ديالو؟"))return;
+  const {error}=await client.from("players").delete().eq("id",id);
+  if(error){msg(error.message);return;}
+  msg("تحذف اللاعب.",true);await loadAll();
+}
+function renderPaymentForm(){
+  const current=$("payPlayer").value;
+  $("payPlayer").innerHTML=state.players.filter(p=>p.active).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.full_name)+" — "+esc(p.category)+"</option>").join("");
+  if(current)$("payPlayer").value=current;
+  syncPaymentDefaults();
+}
+function syncPaymentDefaults(){
+  const type=$("payType").value;
+  $("payPeriod").value=type==="monthly"?periodOf():(state.settings.season||"");
+  const amount=type==="monthly"?state.settings.monthly_fee:state.settings.insurance_fee;
+  $("payAmount").value=amount??"";
+  $("payDate").value=new Date().toISOString().slice(0,10);
+  $("payDue").value=type==="monthly"?dueDate(periodOf()).toISOString().slice(0,10):(state.settings.insurance_due_date||"");
+}
+function renderRecentPayments(){
+  const names=Object.fromEntries(state.players.map(p=>[p.id,p.full_name]));
+  const rows=state.payments.slice(0,15);
+  $("recentPayments").innerHTML=rows.length?"<h3 style='margin-top:22px'>آخر الأداءات</h3>"+rows.map(p=>
+    '<p class="muted">'+esc(names[p.player_id]||"لاعب")+" · "+(p.type==="monthly"?"اشتراك شهري":"لصورنص")+
+    " · "+esc(p.period)+" · "+esc(money(p.amount))+" · "+esc(fmtDate(p.paid_at))+
+    ' <button class="btn danger small" data-delete-payment="'+esc(p.id)+'">حذف</button></p>'
+  ).join(""):"";
+  document.querySelectorAll("[data-delete-payment]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("تحذف هاد الأداء؟"))return;
+    const {error}=await client.from("payments").delete().eq("id",b.dataset.deletePayment);
+    if(error)msg(error.message);else{msg("تحذف الأداء.",true);await loadAll();}
+  });
+}
+function renderEvents(){
+  $("events").innerHTML=state.events.length?state.events.map(e=>
+    '<div class="card"><h3>'+(e.type==="match"?"🏆 مباراة":"⚽ حصة تدريب")+(e.title?" — "+esc(e.title):"")+
+    ' <span class="badge '+(e.published?"ok":"warn")+'">'+(e.published?"منشور":"غير منشور")+"</span></h3>"+
+    '<p class="muted">'+esc(e.category)+" · "+esc(new Intl.DateTimeFormat("ar-MA",{dateStyle:"full",timeStyle:"short"}).format(new Date(e.starts_at)))+
+    (e.location?" · "+esc(e.location):"")+(e.notes?"<br>"+esc(e.notes):"")+"</p>"+
+    '<button class="btn small" data-edit-event="'+esc(e.id)+'">تعديل</button> '+
+    '<button class="btn danger small" data-delete-event="'+esc(e.id)+'">حذف</button></div>'
+  ).join(""):'<p class="muted">ما كاين حتى حدث في الجدول دابا.</p>';
+  document.querySelectorAll("[data-edit-event]").forEach(b=>b.onclick=()=>{
+    const e=state.events.find(x=>x.id===b.dataset.editEvent);if(!e)return;
+    $("eventId").value=e.id;$("eType").value=e.type;$("eTitle").value=e.title||"";$("eCategory").value=e.category;
+    const d=new Date(e.starts_at);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+    $("eStarts").value=d.toISOString().slice(0,16);$("eLocation").value=e.location||"";
+    $("eNotes").value=e.notes||"";$("ePublished").value=String(e.published);
+    $("eventForm").scrollIntoView({behavior:"smooth"});
+  });
+  document.querySelectorAll("[data-delete-event]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("تحذف هاد الحدث من الجدول؟"))return;
+    const {error}=await client.from("schedule_events").delete().eq("id",b.dataset.deleteEvent);
+    if(error)msg(error.message);else{msg("تحذف الحدث.",true);await loadAll();}
+  });
+}
+function renderSettings(){
+  $("sMonthly").value=state.settings.monthly_fee??"";
+  $("sInsurance").value=state.settings.insurance_fee??"";
+  $("sSeason").value=state.settings.season||"";
+  $("sDueDay").value=state.settings.monthly_due_day||1;
+  $("sInsuranceDue").value=state.settings.insurance_due_date||"";
+}
+async function enterApp(){
+  const {data:{session}}=await client.auth.getSession();
+  if(!session){show("loginView");return;}
+  try{
+    if(!(await checkAdmin())){show("notAdminView");return;}
+    show("appView");await loadAll();
+  }catch(e){show("loginView");$("loginMsg").textContent="وقع مشكل: "+e.message;}
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();$("loginMsg").textContent="كنتسجّل الدخول...";
+  const {error}=await client.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
+  if(error){$("loginMsg").textContent="ما قدرناش ندخلو: "+error.message;return;}
+  $("loginMsg").textContent="";await enterApp();
+});
+$("signOutBtn").addEventListener("click",async()=>{await client.auth.signOut();show("loginView");});
+["search","filterCategory","filterStatus"].forEach(id=>$(id).addEventListener("input",renderPlayers));
+$("payType").addEventListener("change",syncPaymentDefaults);
+
+$("playerForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const row={full_name:$("pName").value.trim(),age:$("pAge").value?Number($("pAge").value):null,
+    category:$("pCategory").value,phone:$("pPhone").value.trim()||null,guardian_name:$("pGuardian").value.trim()||null,
+    position:$("pPosition").value.trim()||null,shirt_size:$("pSize").value||null,
+    shirt_number:$("pNumber").value?Number($("pNumber").value):null,
+    joined_at:$("pJoined").value||new Date().toISOString().slice(0,10),
+    active:$("pActive").value==="true",notes:$("pNotes").value.trim()||null};
+  const id=$("playerId").value;
+  const {error}=id?await client.from("players").update(row).eq("id",id):await client.from("players").insert(row);
+  if(error){msg(error.message);return;}
+  e.target.reset();$("playerId").value="";msg("تحفظ اللاعب.",true);await loadAll();
+});
+$("paymentForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const row={player_id:$("payPlayer").value,type:$("payType").value,period:$("payPeriod").value.trim(),
+    amount:Number($("payAmount").value),paid_at:$("payDate").value,due_date:$("payDue").value||null};
+  const {error}=await client.from("payments").upsert(row,{onConflict:"player_id,type,period"});
+  if(error){msg(error.message);return;}
+  msg("تسجّل الأداء.",true);await loadAll();
+});
+$("eventForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const row={type:$("eType").value,title:$("eTitle").value.trim()||null,category:$("eCategory").value,
+    starts_at:new Date($("eStarts").value).toISOString(),location:$("eLocation").value.trim()||null,
+    notes:$("eNotes").value.trim()||null,published:$("ePublished").value==="true"};
+  const id=$("eventId").value;
+  const {error}=id?await client.from("schedule_events").update(row).eq("id",id):await client.from("schedule_events").insert(row);
+  if(error){msg(error.message);return;}
+  e.target.reset();$("eventId").value="";msg("تحفظ الحدث في الجدول.",true);await loadAll();
+});
+$("settingsForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const row={monthly_fee:$("sMonthly").value?Number($("sMonthly").value):null,
+    insurance_fee:$("sInsurance").value?Number($("sInsurance").value):null,
+    season:$("sSeason").value.trim()||null,monthly_due_day:Number($("sDueDay").value||1),
+    insurance_due_date:$("sInsuranceDue").value||null};
+  const {error}=await client.from("settings").update(row).eq("id",1);
+  if(error){msg(error.message);return;}
+  msg("تحفظات الإعدادات.",true);await loadAll();
+});
+
+if(!configured){show("setupView");}
+else{
+  client=window.supabase.createClient(cfg.url,cfg.anonKey);
+  client.auth.onAuthStateChange(()=>{});
+  enterApp();
+}
+</script>
+</body>
+</html>

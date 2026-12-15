@@ -52,13 +52,13 @@ footer{border-top:1px solid rgba(217,169,44,.3);padding:30px 0;color:var(--muted
 <section id="members"><h2>بلاصة الأعضاء</h2>
 <p class="muted">هنا الأعضاء كيشوفو جدول حصص التدريب والمباريات. الإدارة هي اللي كتحدّث الجدول.</p>
 <table><thead><tr><th>النوع</th><th>الفئة</th><th>النهار والوقت</th><th>المكان</th></tr></thead>
-<tbody>
+<tbody id="scheduleBody">
 <tr><td>حصة تدريب</td><td>جميع الفئات</td><td>سيتم الإعلان قريباً</td><td>سيتم الإعلان قريباً</td></tr>
 <tr><td>مباراة</td><td>جميع الفئات</td><td>سيتم الإعلان قريباً</td><td>سيتم الإعلان قريباً</td></tr>
 </tbody></table></section>
 
 <section id="register"><h2>تسجيل اللاعبين</h2>
-<p class="muted">عمّر المعلومات وصيفط طلب التسجيل مباشرة للإدارة عبر واتساب ولا الإيميل.</p>
+<p class="muted" id="registerIntro">عمّر المعلومات وصيفط طلب التسجيل مباشرة للإدارة عبر واتساب ولا الإيميل.</p>
 <form id="regForm">
 <div class="field"><label for="name">الاسم الكامل</label><input id="name" required autocomplete="name"></div>
 <div class="field"><label for="age">العمر</label><input id="age" type="number" min="4" max="60" required></div>
@@ -69,18 +69,24 @@ footer{border-top:1px solid rgba(217,169,44,.3);padding:30px 0;color:var(--muted
 <div class="field"><label for="size">مقاس القميص</label><select id="size"><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
 <div class="field"><label for="number">الرقم المفضل</label><input id="number" type="number" min="1" max="99"></div>
 <div class="full btns" style="justify-content:flex-start;margin-top:4px">
-<button class="btn primary" type="submit">صيفط التسجيل بواتساب</button>
+<button class="btn primary" type="submit" id="submitBtn">صيفط التسجيل بواتساب</button>
+<button class="btn ghost" type="button" id="waBtn">واتساب</button>
 <button class="btn ghost" type="button" id="emailBtn">صيفط بالإيميل</button>
-</div></form></section>
+</div><p id="regStatus" class="muted" aria-live="polite"></p></form></section>
 
 <section id="contact"><h2>تواصل مع الجمعية</h2><div class="grid">
 <div class="card"><h3>📞 التيليفون / واتساب</h3><p><a href="tel:+212619973848" dir="ltr">0619973848</a></p></div>
 <div class="card"><h3>✉️ الإيميل</h3><p><a href="mailto:hamzart251@gmail.com">hamzart251@gmail.com</a></p></div>
 </div></section>
 </main>
-<footer>جمعية شباب هيركوليس لكرة القدم © 2026<br>HERCULES — Plus qu'un club, une légende</footer>
+<footer>جمعية شباب هيركوليس لكرة القدم © 2026<br>HERCULES — Plus qu'un club, une légende<br><a href="admin.html" style="opacity:.65;font-size:.9rem">بلاصة الإدارة</a></footer>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
+const cfg=window.HERCULES_SUPABASE||{};
+const db=(cfg.url&&cfg.anonKey&&window.supabase)?window.supabase.createClient(cfg.url,cfg.anonKey):null;
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function requestText(){
  return ["طلب تسجيل - جمعية شباب هيركوليس لكرة القدم",
  "الاسم الكامل: "+$("name").value,
@@ -92,9 +98,54 @@ function requestText(){
  "مقاس القميص: "+$("size").value,
  "الرقم المفضل: "+($("number").value||"-")].join("\n");
 }
-$("regForm").addEventListener("submit",e=>{
- e.preventDefault();
+function openWhatsApp(){
  window.open("https://wa.me/212619973848?text="+encodeURIComponent(requestText()),"_blank");
+}
+async function loadSchedule(){
+ if(!db)return;
+ const since=new Date(Date.now()-86400000).toISOString();
+ const {data,error}=await db.from("schedule_events")
+   .select("type,title,category,starts_at,location,notes")
+   .eq("published",true).gte("starts_at",since)
+   .order("starts_at",{ascending:true}).limit(50);
+ if(error||!data||!data.length)return;
+ $("scheduleBody").innerHTML=data.map(e=>{
+   const when=new Intl.DateTimeFormat("ar-MA",{dateStyle:"full",timeStyle:"short"}).format(new Date(e.starts_at));
+   const label=(e.type==="match"?"🏆 مباراة":"⚽ حصة تدريب")+(e.title?" — "+e.title:"");
+   return "<tr><td>"+esc(label)+"</td><td>"+esc(e.category)+"</td><td>"+esc(when)+"</td><td>"+esc(e.location||"-")+(e.notes?"<br>"+esc(e.notes):"")+"</td></tr>";
+ }).join("");
+}
+if(db){
+ $("registerIntro").textContent="عمّر المعلومات وصيفط طلب التسجيل، وغادي يوصل مباشرة لبلاصة الإدارة ديال الجمعية.";
+ $("submitBtn").textContent="صيفط التسجيل";
+ loadSchedule();
+}
+$("regForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!db){openWhatsApp();return;}
+ const btn=$("submitBtn");btn.disabled=true;$("regStatus").textContent="كنصيفطو التسجيل...";
+ const {error}=await db.from("registrations").insert({
+   full_name:$("name").value.trim(),
+   age:Number($("age").value),
+   category:$("category").value,
+   phone:$("phone").value.trim(),
+   guardian_name:$("guardian").value.trim()||null,
+   position:$("position").value.trim()||null,
+   shirt_size:$("size").value,
+   preferred_number:$("number").value?Number($("number").value):null,
+   status:"pending"
+ });
+ btn.disabled=false;
+ if(error){
+   $("regStatus").textContent="ما قدرناش نصيفطو التسجيل دابا. جرّب واتساب ولا عاود من بعد.";
+   return;
+ }
+ e.target.reset();
+ $("regStatus").textContent="✅ وصل التسجيل ديالك للإدارة. شكراً، غادي يتواصلو معاك قريباً.";
+});
+$("waBtn").addEventListener("click",()=>{
+ if(!$("regForm").reportValidity())return;
+ openWhatsApp();
 });
 $("emailBtn").addEventListener("click",()=>{
  if(!$("regForm").reportValidity())return;

@@ -104,6 +104,8 @@ footer .flogo{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2
 .reg-price{flex:1 1 150px;text-align:center;padding:13px 10px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(3,11,32,.42);font-weight:800;color:var(--muted)}
 .reg-price strong{display:block;color:#fff;font-size:1.28rem;margin-top:2px}
 .reg-prices .reg-total{flex:1 0 100%;text-align:center;color:#201600;background:linear-gradient(135deg,var(--gold2),var(--gold));border-radius:14px;padding:12px;font-weight:900}
+.pay-note{margin-top:12px;padding:13px 16px;border:1px solid rgba(96,165,250,.55);border-radius:18px;background:linear-gradient(135deg,rgba(11,77,179,.38),rgba(217,169,44,.14));color:#eaf2ff;font-size:.98rem;font-weight:800;line-height:1.75;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.20)}
+.reg-pay-note{flex:1 0 100%;text-align:center;color:#eaf2ff;background:rgba(11,77,179,.34);border:1px solid rgba(96,165,250,.45);border-radius:14px;padding:10px 12px;font-weight:800;font-size:.95rem;line-height:1.65}
 @media(max-width:760px){.prices-grid{grid-template-columns:1fr}.price-card{padding:26px 18px 22px}.prices-total{justify-content:center;text-align:center}.reg-price{flex-basis:calc(50% - 5px)}}
 @media(max-width:760px){.links{display:none}.stats{grid-template-columns:1fr 1fr}.jersey-wrap{grid-template-columns:1fr}.hero{padding-top:42px}form{padding:20px}}
 
@@ -261,6 +263,7 @@ footer .flogo{width:62px;height:62px}
 <article class="price-card"><div class="price-ico">🛡️</div><h3>لصورنص (التأمين)</h3><div class="price-amount"><b>50</b><span>درهم</span></div><p class="price-note">التأمين ديال اللاعب.</p></article>
 </div>
 <div class="prices-total"><div><b>المجموع في أول مرة</b><br><span>100 أداء شهري + 50 انخراط + 50 لصورنص</span></div><div class="total-amount">200 درهم</div></div>
+<p class="pay-note">💙 ما عندكش المبلغ كامل دابا؟ ما كاين حتى مشكل! تقدر تخلّص بشوية بشوية، المهم ولدك يبدا ويلعب معانا ⚽</p>
 <div class="btns" style="justify-content:flex-start"><a class="btn primary" href="#register">📝 تسجّل دابا</a></div>
 </section>
 
@@ -276,7 +279,7 @@ footer .flogo{width:62px;height:62px}
 
 <section id="view-register" class="view"><span class="kicker">انضم لينا</span><h2>📝 التسجيل</h2>
 <p class="muted" id="registerIntro">عمّر المعلومات وصيفط طلب التسجيل مباشرة للإدارة عبر واتساب ولا الإيميل.</p>
-<div class="reg-prices" aria-label="أثمنة التسجيل"><b>💰 الأثمنة قبل ما تسجّل:</b><div class="reg-price">الأداء الشهري<strong>100 درهم / شهر</strong></div><div class="reg-price">الانخراط<strong>50 درهم</strong></div><div class="reg-price">لصورنص (التأمين)<strong>50 درهم</strong></div><div class="reg-total">المجموع في أول مرة: 200 درهم</div></div>
+<div class="reg-prices" aria-label="أثمنة التسجيل"><b>💰 الأثمنة قبل ما تسجّل:</b><div class="reg-price">الأداء الشهري<strong>100 درهم / شهر</strong></div><div class="reg-price">الانخراط<strong>50 درهم</strong></div><div class="reg-price">لصورنص (التأمين)<strong>50 درهم</strong></div><div class="reg-total">المجموع في أول مرة: 200 درهم</div><div class="reg-pay-note">💙 تقدر تخلّص بشوية بشوية، ما كاين حتى مشكل.</div></div>
 <form id="regForm">
 <div class="field"><label for="name">الاسم الكامل</label><input id="name" required autocomplete="name"></div>
 <div class="field"><label for="age">العمر</label><input id="age" type="number" min="4" max="60" required></div>

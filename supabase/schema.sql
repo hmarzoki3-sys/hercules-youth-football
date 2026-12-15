@@ -236,6 +236,37 @@ create policy "anyone can read published schedule" on public.schedule_events
   for select to anon
   using (published = true);
 
+
+-- ============================================================
+-- المصاريف (الأمور المالية)
+-- ============================================================
+create table if not exists public.expenses (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(trim(title)) between 1 and 200),
+  amount numeric(10,2) not null check (amount >= 0),
+  spent_at date not null default current_date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists expenses_spent_at_idx
+  on public.expenses (spent_at desc);
+
+drop trigger if exists expenses_updated_at on public.expenses;
+create trigger expenses_updated_at before update on public.expenses
+  for each row execute function public.set_updated_at();
+
+alter table public.expenses enable row level security;
+
+revoke all on public.expenses from anon;
+revoke all on public.expenses from authenticated;
+grant select, insert, update, delete on public.expenses to authenticated;
+
+drop policy if exists "admins manage expenses" on public.expenses;
+create policy "admins manage expenses" on public.expenses
+  for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
 -- ============================================================
 -- خطوة يدوية بعد إنشاء مستخدم الإدارة في Authentication > Users:
 -- بدّل الإيميل إلا كان مختلف، ثم شغّل هاد السطر بوحدو:

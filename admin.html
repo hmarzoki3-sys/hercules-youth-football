@@ -47,6 +47,17 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 <p id="loginMsg" class="muted" aria-live="polite"></p>
 </div>
 
+<div id="setPasswordView" class="card hidden">
+<h2>صايب كلمة سر الإدارة</h2>
+<p class="muted">وصلتي من رابط الإيميل. اختار كلمة سر قوية وحفظها عندك، من بعد غادي تدخل للإدارة مباشرة.</p>
+<form id="setPasswordForm">
+<div class="field"><label for="newPassword">كلمة السر الجديدة</label><input id="newPassword" type="password" required minlength="8" autocomplete="new-password"></div>
+<div class="field"><label for="newPassword2">عاود كلمة السر</label><input id="newPassword2" type="password" required minlength="8" autocomplete="new-password"></div>
+<div class="field" style="justify-content:end"><button class="btn primary" type="submit">حفظ كلمة السر والدخول</button></div>
+</form>
+<p id="setPasswordMsg" class="muted" aria-live="polite"></p>
+</div>
+
 <div id="notAdminView" class="card hidden">
 <h2>هاد الحساب ماشي إدارة</h2>
 <p class="muted">تسجلتي بنجاح، ولكن هاد المستخدم مازال ما تزادش في جدول <code>app_admins</code>. شغّل سطر الإضافة اللي في آخر <code>supabase/schema.sql</code> في SQL Editor، ومن بعد عاود الدخول.</p>
@@ -168,8 +179,8 @@ function playerStatus(p){
   return {period,monthly,season,insurance,nextDue,overdue,insuranceOverdue};
 }
 function show(id){
-  ["setupView","loginView","notAdminView","appView"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
-  $("signOutBtn").classList.toggle("hidden",id==="setupView"||id==="loginView");
+  ["setupView","loginView","setPasswordView","notAdminView","appView"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+  $("signOutBtn").classList.toggle("hidden",id==="setupView"||id==="loginView"||id==="setPasswordView");
 }
 async function checkAdmin(){
   const {data,error}=await client.rpc("is_admin");
@@ -334,6 +345,7 @@ function renderSettings(){
 async function enterApp(){
   const {data:{session}}=await client.auth.getSession();
   if(!session){show("loginView");return;}
+  if(/type=(recovery|invite)/.test(location.hash)){show("setPasswordView");return;}
   try{
     if(!(await checkAdmin())){show("notAdminView");return;}
     show("appView");await loadAll();
@@ -345,6 +357,15 @@ $("loginForm").addEventListener("submit",async e=>{
   const {error}=await client.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
   if(error){$("loginMsg").textContent="ما قدرناش ندخلو: "+error.message;return;}
   $("loginMsg").textContent="";await enterApp();
+});
+$("setPasswordForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if($("newPassword").value!==$("newPassword2").value){$("setPasswordMsg").textContent="كلمتا السر ما متطابقينش.";return;}
+  $("setPasswordMsg").textContent="كنحفظ كلمة السر...";
+  const {error}=await client.auth.updateUser({password:$("newPassword").value});
+  if(error){$("setPasswordMsg").textContent="ما قدرناش نحفظو كلمة السر: "+error.message;return;}
+  history.replaceState(null,"",location.pathname);
+  await enterApp();
 });
 $("signOutBtn").addEventListener("click",async()=>{await client.auth.signOut();show("loginView");});
 ["search","filterCategory","filterStatus"].forEach(id=>$(id).addEventListener("input",renderPlayers));
@@ -395,7 +416,7 @@ $("settingsForm").addEventListener("submit",async e=>{
 if(!configured){show("setupView");}
 else{
   client=window.supabase.createClient(cfg.url,cfg.anonKey);
-  client.auth.onAuthStateChange(()=>{});
+  client.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY")show("setPasswordView");});
   enterApp();
 }
 </script>

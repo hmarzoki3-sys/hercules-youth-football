@@ -96,6 +96,7 @@ create table if not exists public.players (
   position text check (position is null or char_length(position) <= 80),
   shirt_size text check (shirt_size is null or shirt_size in ('S','M','L','XL','XXL')),
   shirt_number integer check (shirt_number is null or shirt_number between 1 and 99),
+  photo_data text check (photo_data is null or char_length(photo_data) < 400000),
   joined_at date not null default current_date,
   active boolean not null default true,
   notes text check (notes is null or char_length(notes) <= 1000),
@@ -301,6 +302,44 @@ on conflict (id) do update
   set monthly_fee = 100,
       joining_fee = 50,
       insurance_fee = 50;
+
+
+-- ============================================================
+-- صورة اللاعب + حضور التدريب
+-- هاد البلوك آمن يتشغّل على قاعدة خدامة ديجا (migration)
+-- شغّلو قبل ما ترفع admin.html الجديد
+-- ============================================================
+alter table public.players
+  add column if not exists photo_data text
+  check (photo_data is null or char_length(photo_data) < 400000);
+
+create table if not exists public.attendance (
+  id uuid primary key default gen_random_uuid(),
+  player_id uuid not null references public.players(id) on delete cascade,
+  session_date date not null,
+  present boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (player_id, session_date)
+);
+
+create index if not exists attendance_session_date_idx
+  on public.attendance (session_date);
+
+drop trigger if exists attendance_updated_at on public.attendance;
+create trigger attendance_updated_at before update on public.attendance
+  for each row execute function public.set_updated_at();
+
+alter table public.attendance enable row level security;
+
+revoke all on public.attendance from anon;
+revoke all on public.attendance from authenticated;
+grant select, insert, update, delete on public.attendance to authenticated;
+
+drop policy if exists "admins manage attendance" on public.attendance;
+create policy "admins manage attendance" on public.attendance
+  for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
 
 -- ============================================================
 -- خطوة يدوية بعد إنشاء مستخدم الإدارة في Authentication > Users:

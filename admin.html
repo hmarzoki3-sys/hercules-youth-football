@@ -167,6 +167,53 @@ button.count-card:active{transform:scale(.98)}
 .att-btn:active{transform:scale(.97)}
 .att-btn.on-present{background:rgba(98,217,154,.25);border-color:var(--ok);color:var(--ok)}
 .att-btn.on-absent{background:rgba(255,138,138,.22);border-color:var(--bad);color:var(--bad)}
+
+/* ===== تصغير إضافي: كتابة أصغر، محتوى أكثر فالشاشة ===== */
+body{font-size:14px;line-height:1.45}
+.wrap{width:min(820px,96%);padding-bottom:28px}
+header{gap:8px;padding:calc(6px + env(safe-area-inset-top)) 2px 8px;margin-bottom:10px}
+#menuBtn{width:44px;height:44px;border-radius:12px;font-size:1.5rem}
+.head-assoc{font-size:.78rem}
+h1{font-size:1.05rem}h2{margin-bottom:9px;font-size:1.2rem}h3{margin-bottom:6px;font-size:1rem}
+.version{display:none}
+.card{border-radius:16px;padding:12px;margin:8px 0}
+.login-card{max-width:440px;margin:18px auto;padding:20px 16px}
+.login-logo,.login-card img{width:90px!important;height:90px!important}
+.stat{font-size:1.4rem}
+label{font-size:.9rem}
+input,select,textarea{min-height:44px;padding:8px 11px;border-radius:11px;font-size:.95rem}
+.btn{min-height:44px;padding:8px 14px;border-radius:12px;font-size:.95rem}
+.btn.big{min-height:50px;font-size:1rem;border-radius:14px}
+.count{min-width:28px;height:28px;font-size:.88rem;padding:0 7px}
+.badge{padding:3px 9px;font-size:.82rem}
+.chip{min-height:40px;padding:6px 13px;font-size:.92rem}
+.player{border-radius:16px;padding:12px;margin:8px 0}
+.player .name{font-size:1.05rem}
+#appMsg{font-size:.95rem}
+.royal-menu{padding:calc(6px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))}
+.royal-head{padding:8px 2px 12px}.royal-head b{font-size:1.15rem}
+.royal-close{width:44px;height:44px;font-size:1.6rem}
+.royal-items{gap:3px;padding:12px 0 6px}
+.royal-item{gap:10px;min-height:50px;padding:8px 14px;border-radius:15px;font-size:1.05rem}
+.royal-item .ric{font-size:1.3rem}.royal-item .chev{font-size:1.2rem}
+.royal-foot b{font-size:.95rem}
+.royal-social a,.royal-social button{min-width:46px;height:46px;padding:0 11px;border-radius:12px;font-size:1.15rem}
+.menu-badge{min-width:28px;height:28px;font-size:.85rem;padding:0 8px}
+.search-box{border-radius:16px;padding:10px;margin-bottom:12px}
+.search-box label{font-size:.95rem;margin-bottom:6px}
+.search-field input{min-height:46px;font-size:1rem;border-radius:13px;padding-inline-end:54px}
+#searchClear{inset-inline-end:6px;width:40px;height:40px;font-size:1.1rem}
+.search-count{margin:8px 0 2px;font-size:.95rem}
+.cat-bar{gap:6px!important}
+.cat-btn{min-height:42px;padding:6px 4px;border-radius:12px;font-size:.95rem}
+.cat-count{min-width:24px;height:24px;padding:0 6px;font-size:.85rem}
+.cat-block{margin:12px 0}
+.cat-head{border-radius:12px;padding:7px 11px;font-size:.98rem}
+.avatar{width:44px;height:44px}
+.avatar.small{width:34px;height:34px;font-size:.8rem}
+.photo-pick .avatar{width:60px;height:60px;font-size:1.2rem}
+.att-summary{font-size:.98rem;margin:9px 0}
+.att-btn{min-height:46px;border-radius:12px;font-size:1rem}
 </style>
 </head>
 <body>
@@ -176,7 +223,6 @@ button.count-card:active{transform:scale(.98)}
 <div class="head-titles">
 <div class="head-assoc">⚽ جمعية شباب هيركوليس لكرة القدم</div>
 <h1 id="currentTitle">إدارة هيركوليس</h1>
-<span class="version">✨ النسخة الجديدة — القائمة بحال الكبار</span>
 </div>
 </header>
 

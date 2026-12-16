@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=21">
+<link rel="manifest" href="manifest.webmanifest?v=22">
 <meta name="theme-color" content="#06122e">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -82,13 +82,13 @@ code{direction:ltr;display:inline-block;background:#08142e;padding:2px 7px;borde
 .royal-item .menu-badge+.chev{margin-inline-start:0}
 .royal-foot .btn{width:100%;margin-top:12px;background:rgba(140,170,255,.30);border-color:rgba(255,255,255,.5);color:#fff}
 .royal-foot .btn.danger{background:transparent;border-color:rgba(255,170,170,.7);color:#ffd7d7}
-.search-box{position:sticky;top:var(--stickTop,128px);z-index:50;background:rgba(4,18,46,.97);border:2px solid var(--gold);border-radius:24px;padding:16px;margin:0 0 20px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.search-box{position:static;background:rgba(4,18,46,.97);border:2px solid var(--gold);border-radius:24px;padding:16px;margin:0 0 20px}
 .search-box label{display:block;font-size:1.2rem;margin-bottom:10px}
 .search-field{position:relative}
 .search-field input{min-height:74px;font-size:1.4rem;font-weight:800;border:2px solid var(--gold);border-radius:20px;padding-inline-end:78px;background:#08142e}
 .search-field input::placeholder{color:var(--muted);font-weight:700}
 #searchClear{position:absolute;inset-inline-end:11px;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;border:0;background:var(--gold);color:#201600;font-size:1.5rem;font-weight:900;cursor:pointer;line-height:1}
-#searchResults{margin-top:6px}
+#searchResults{position:static;margin-top:6px}
 #searchResults .player{border-color:var(--gold)}
 .search-count{font-weight:900;color:var(--gold2);margin:14px 0 4px;font-size:1.15rem}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
@@ -283,7 +283,7 @@ main>section{margin-bottom:12px}
 #appMsg{font-size:.88rem;margin:0 0 6px}
 .quick-actions{gap:6px;margin:0 0 8px}
 .quick-actions .btn{height:44px;min-height:44px;padding:6px 4px;border-radius:12px;font-size:.95rem}
-.search-box{padding:8px;margin:0 0 8px;border-radius:14px;border-width:1px}
+.search-box{position:static;padding:8px;margin:0 0 8px;border-radius:14px;border-width:1px;box-shadow:none}
 .search-box label{display:none}
 .search-field input{height:38px;min-height:38px;padding:6px 10px;padding-inline-end:44px;border-radius:11px;font-size:.95rem}
 #searchClear{inset-inline-end:5px;width:32px;height:32px;font-size:.95rem}
@@ -589,7 +589,7 @@ th,td{padding:6px 7px;font-size:.82rem}
 </main>
 </div>
 
-<script src="config.js?v=21"></script>
+<script src="config.js?v=22"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -819,7 +819,7 @@ $("quickPayBtn").onclick=()=>{
   closeForm("paymentFormWrap");closeForm("playerFormWrap");
   $("searchBox").classList.remove("hidden");
   $("search").value="";onSearch();
-  $("searchBox").scrollIntoView({behavior:"smooth"});
+  $("searchBox").scrollIntoView({behavior:"smooth",block:"center"});
   setTimeout(()=>$("search").focus(),350);
   msg("كتب اسم اللاعب، ومن بعد اضغط «خلاص كامل» ولا «سجّل خلاص» 👇",true);
 };
@@ -1471,7 +1471,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=21", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=22", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);

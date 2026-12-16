@@ -243,6 +243,32 @@ input,select,textarea{max-width:100%}
 .pay-check .pay-check-unit{color:var(--muted);font-size:.85rem}
 #payTotal{font-size:1.15rem;font-weight:900;color:var(--gold2);text-align:center;margin:12px 0}
 #paymentFormWrap{scroll-margin-top:calc(var(--stickTop,90px) + 12px)}
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.quick-actions .btn{min-height:64px;font-size:1.05rem;font-weight:900;border-radius:16px;padding:10px 6px}
+#quickSuccess{border:2px solid var(--gold);text-align:center;padding:14px;margin:0 0 12px}
+#quickSuccess p{font-size:1.1rem;font-weight:900;margin:0 0 12px}
+#quickSuccess .row{justify-content:center}
+#quickSuccess .btn{min-height:56px;font-size:1rem;font-weight:900;flex:1}
+.cat-pills{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat-pill{min-height:56px;border-radius:14px;border:2px solid #24406e;background:#08142e;color:var(--text,#fff);font-size:1.05rem;font-weight:900;cursor:pointer;padding:10px}
+.cat-pill.active{background:var(--gold);border-color:var(--gold);color:#201600}
+.btn.full-pay{flex:1;min-height:52px;font-weight:900}
+#playerFormWrap{scroll-margin-top:calc(var(--stickTop,90px) + 12px)}
+#registerSection .cat-bar{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:10px 0 6px;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#registerSection .cat-bar::-webkit-scrollbar,#statusChips::-webkit-scrollbar{display:none}
+#registerSection .cat-btn{flex:0 0 auto;min-height:40px;padding:6px 14px;border-radius:999px;font-size:.92rem}
+#statusChips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:6px 0 10px;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#statusChips .chip{flex:0 0 auto;min-height:38px;padding:6px 13px;font-size:.9rem}
+#addPlayerBtn{width:100%;min-height:58px;font-size:1.05rem;font-weight:900;margin:8px 0 4px;border-radius:16px}
+.pending-line{margin:4px 0 8px;font-size:.95rem;font-weight:800;color:var(--muted)}
+.pending-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 14px;margin:4px 0 8px;border-radius:12px;border:2px solid var(--gold);background:rgba(212,175,55,.12);color:var(--text);font:inherit;font-weight:900;cursor:pointer}
+.empty-line{margin:10px 0;font-size:.95rem;color:var(--muted);text-align:center}
+#playersBody .cat-block{margin:10px 0}
+#playersBody .cat-head{padding:6px 11px;font-size:.92rem;border-radius:10px}
+#playersBody .player{padding:11px 12px;margin:8px 0}
+#playersBody .player .row{gap:8px}
+#playersBody .player .row .btn{min-height:46px;padding:8px 12px}
+.pay-badges{margin:7px 0;font-size:.92rem;line-height:1.9}
 </style>
 </head>
 <body>
@@ -310,6 +336,17 @@ input,select,textarea{max-width:100%}
 
 <main id="appView" class="hidden">
 <p id="appMsg" aria-live="polite"></p>
+<div class="quick-actions">
+<button class="btn primary" type="button" id="quickRegisterBtn">➕ سجّل لاعب جديد</button>
+<button class="btn primary" type="button" id="quickPayBtn">💰 سجّل خلاص</button>
+</div>
+<div class="card hidden" id="quickSuccess" aria-live="polite">
+<p id="quickSuccessText">تسجّل اللاعب ✅</p>
+<div class="row">
+<button class="btn primary" type="button" id="quickSuccessPay">💰 سجّل ليه الخلاص دابا</button>
+<button class="btn" type="button" id="quickSuccessAnother">➕ سجّل لاعب آخر</button>
+</div>
+</div>
 
 <div class="search-box" id="searchBox">
 <label for="search">🔍 قلب على لاعب</label>
@@ -321,27 +358,30 @@ input,select,textarea{max-width:100%}
 </div>
 
 <section id="registerSection">
-<h2>📝 تسجيل اللاعبين</h2>
-<h3>📥 طلبات التسجيل الجديدة</h3>
 <div id="registrations"></div>
-<h3 style="margin-top:28px">👥 اللاعبون المسجّلون — كل فئة بوحدها</h3>
-<div class="cat-bar" id="playerCatBar" role="group" aria-label="اختار فئة اللاعبين"></div>
-<input type="hidden" id="filterCategory" value="">
 <button class="btn primary big" type="button" id="addPlayerBtn">➕ زيد لاعب</button>
 <div class="card hidden" id="playerFormWrap">
 <h3 id="playerFormTitle">زيد لاعب جديد</h3>
 
 <form id="playerForm">
 <input type="hidden" id="playerId">
-<div class="field"><label>الاسم</label><input id="pName" required></div>
-<div class="field"><label>الفئة</label><select id="pCategory"><option>الصغار</option><option>الفتيان</option><option>الشباب</option><option>الكبار</option></select></div>
-<div class="field"><label>اسم ولي الأمر</label><input id="pGuardian"></div>
-<div class="field"><label>نمرة ولي الأمر</label><input id="pPhone" type="tel"></div>
-<div class="field"><label>📸 صورة اللاعب</label><div class="photo-pick"><span id="pPhotoPreview"><span class="avatar avatar-fallback">⚽</span></span><input id="pPhoto" type="file" accept="image/*" capture="environment" aria-label="اختار صورة اللاعب"><button class="btn danger hidden" type="button" id="pPhotoRemove">🗑️ حيّد الصورة</button></div></div>
-<div class="field"><label>مازال كيلعب معانا؟</label><select id="pActive"><option value="true">نعم</option><option value="false">لا</option></select></div>
-<button class="btn primary big" type="submit">💾 حفظ اللاعب</button>
+<div class="field"><label for="pName">اسم اللاعب</label><input id="pName" required placeholder="كتب اسم اللاعب" autocomplete="off" enterkeyhint="next"></div>
+<div class="field"><label>الفئة — اضغط على وحدة</label><input type="hidden" id="pCategory" value="">
+<div class="cat-pills" id="pCategoryPills" role="group" aria-label="اختار فئة اللاعب">
+<button class="cat-pill" type="button" data-player-category="الصغار" aria-pressed="false">الصغار</button>
+<button class="cat-pill" type="button" data-player-category="الفتيان" aria-pressed="false">الفتيان</button>
+<button class="cat-pill" type="button" data-player-category="الشباب" aria-pressed="false">الشباب</button>
+<button class="cat-pill" type="button" data-player-category="الكبار" aria-pressed="false">الكبار</button>
+</div></div>
+<div class="field"><label for="pGuardian">اسم ولي الأمر (اختياري)</label><input id="pGuardian" placeholder="اسم ولي الأمر" autocomplete="off"></div>
+<div class="field"><label for="pPhone">نمرة ولي الأمر</label><input id="pPhone" type="tel" inputmode="tel" placeholder="06........" autocomplete="off"></div>
+<div class="field"><label>📸 صورة اللاعب (اختيارية)</label><div class="photo-pick"><span id="pPhotoPreview"><span class="avatar avatar-fallback">⚽</span></span><input id="pPhoto" type="file" accept="image/*" capture="environment" aria-label="اختار صورة اللاعب"><button class="btn danger hidden" type="button" id="pPhotoRemove">🗑️ حيّد الصورة</button></div></div>
+<div class="field hidden" id="pActiveField"><label>مازال كيلعب معانا؟</label><select id="pActive"><option value="true">نعم</option><option value="false">لا</option></select></div>
+<button class="btn primary big" type="submit" id="playerSaveBtn">حفظ اللاعب ✅</button>
 <button class="btn big" type="button" data-close-form="playerFormWrap">إلغاء</button>
 </form></div>
+<div class="cat-bar" id="playerCatBar" role="group" aria-label="اختار فئة اللاعبين"></div>
+<input type="hidden" id="filterCategory" value="">
 <input type="hidden" id="filterStatus" value="">
 <div class="chips" id="statusChips">
 <button class="chip active" type="button" data-status="">الكل</button>
@@ -667,8 +707,42 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
 function openForm(wrapId){$(wrapId).classList.remove("hidden");$(wrapId).scrollIntoView({behavior:"smooth"});}
 function closeForm(wrapId){$(wrapId).classList.add("hidden");}
 document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{msg("");closeMenu();openSection(b.dataset.open);});
-document.querySelectorAll("[data-close-form]").forEach(b=>b.onclick=()=>{closeForm(b.dataset.closeForm);if(b.dataset.closeForm==="paymentFormWrap")$("searchBox").classList.remove("hidden");});
-$("addPlayerBtn").onclick=()=>{$("playerForm").reset();$("playerId").value="";setPhotoPreview(null,"");$("playerFormTitle").textContent="زيد لاعب جديد";openForm("playerFormWrap");};
+document.querySelectorAll("[data-close-form]").forEach(b=>b.onclick=()=>{closeForm(b.dataset.closeForm);if(b.dataset.closeForm==="paymentFormWrap"||b.dataset.closeForm==="playerFormWrap")$("searchBox").classList.remove("hidden");});
+let lastSavedPlayerId=null;
+function setPlayerCategory(cat){
+  $("pCategory").value=cat||"";
+  document.querySelectorAll("[data-player-category]").forEach(b=>{
+    const on=b.dataset.playerCategory===cat;
+    b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));
+  });
+}
+document.querySelectorAll("[data-player-category]").forEach(b=>b.onclick=()=>setPlayerCategory(b.dataset.playerCategory));
+function openQuickRegister(){
+  $("quickSuccess").classList.add("hidden");
+  openSection("registerSection");
+  $("playerForm").reset();$("playerId").value="";setPlayerCategory("");
+  $("pActive").value="true";$("pActiveField").classList.add("hidden");
+  setPhotoPreview(null,"");$("playerFormTitle").textContent="➕ سجّل لاعب جديد";
+  $("searchBox").classList.add("hidden");
+  openForm("playerFormWrap");
+  setTimeout(()=>$("pName").focus(),350);
+}
+$("addPlayerBtn").onclick=openQuickRegister;
+$("quickRegisterBtn").onclick=openQuickRegister;
+$("quickPayBtn").onclick=()=>{
+  $("quickSuccess").classList.add("hidden");
+  closeForm("paymentFormWrap");closeForm("playerFormWrap");
+  $("searchBox").classList.remove("hidden");
+  $("search").value="";onSearch();
+  $("searchBox").scrollIntoView({behavior:"smooth"});
+  setTimeout(()=>$("search").focus(),350);
+  msg("كتب اسم اللاعب، ومن بعد اضغط «خلاص كامل» ولا «سجّل خلاص» 👇",true);
+};
+$("quickSuccessAnother").onclick=openQuickRegister;
+$("quickSuccessPay").onclick=()=>{
+  $("quickSuccess").classList.add("hidden");
+  if(lastSavedPlayerId)openPaymentForm(lastSavedPlayerId,null);
+};
 $("pPhoto").addEventListener("change",async e=>{
   const file=e.target.files&&e.target.files[0];if(!file)return;
   try{setPhotoPreview(await resizePhoto(file));msg("تزادت الصورة 📸 ما تنساش تحفظ اللاعب.",true);}
@@ -808,9 +882,17 @@ function renderExpenses(){
     if(error)msg(error.message);else{msg("تحذف المصروف.",true);await loadAll();}
   });
 }
+let pendingOpen=true;
 function renderRegistrations(){
   const pending=state.registrations.filter(r=>r.status==="pending");
-  $("registrations").innerHTML=pending.length?groupedByCategory(pending,r=>
+  if(!pending.length){
+    $("registrations").innerHTML='<p class="pending-line">📥 طلبات جديدة: <span class="badge">0</span></p>';
+    return;
+  }
+  $("registrations").innerHTML=
+    '<button class="pending-toggle" type="button" data-toggle-pending aria-expanded="'+pendingOpen+'"><span>📥 طلبات جديدة: <span class="badge warn">'+pending.length+'</span></span><span>'+(pendingOpen?"⌃":"⌄")+'</span></button>'+
+    '<div id="pendingList" class="'+(pendingOpen?"":"hidden")+'">'+
+    groupedByCategory(pending,r=>
     '<div class="card"><h3>'+esc(r.full_name)+' <span class="badge warn">جديد</span></h3>'+
     '<p class="muted">'+esc(r.category)+" · العمر "+esc(r.age)+
     (r.guardian_name?"<br>اسم ولي الأمر: "+esc(r.guardian_name):"")+
@@ -818,7 +900,9 @@ function renderRegistrations(){
     "<br>توصلنا بيه: "+esc(fmtDate(r.created_at))+"</p>"+
     '<div class="actions"><button class="btn primary" data-approve="'+esc(r.id)+'">✅ قبول</button>'+
     '<button class="btn danger" data-reject="'+esc(r.id)+'">❌ رفض</button></div></div>'
-  ,{showEmpty:false}):'<div class="card"><p class="muted" style="margin:0">ما كاين حتى طلب جديد دابا 👍</p></div>';
+  ,{showEmpty:false})+'</div>';
+  const toggle=document.querySelector("[data-toggle-pending]");
+  if(toggle)toggle.onclick=()=>{pendingOpen=!pendingOpen;renderRegistrations();};
   document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>approveRegistration(b.dataset.approve));
   document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>rejectRegistration(b.dataset.reject));
 }
@@ -840,7 +924,7 @@ async function rejectRegistration(id){
   msg("ترفض الطلب.",true);await loadAll();
 }
 function payBadges(s){
-  return '<p style="margin:8px 0">الشهري: '+(s.monthly?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
+  return '<p class="pay-badges">الشهري: '+(s.monthly?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
   ' &nbsp;الانخراط: '+(s.joining?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
   ' &nbsp;لصورنص: '+(!s.season?'<span class="badge warn">ضبط الموسم</span>':s.insurance?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+'</p>';
 }
@@ -857,7 +941,8 @@ function renderSearchResults(){
     (p.guardian_name?"<br>اسم ولي الأمر: "+esc(p.guardian_name):"")+
     (p.phone?"<br>نمرة ولي الأمر: 📞 "+esc(p.phone):"")+'</p>'+
     payBadges(s)+
-    '<div class="row"><button class="btn primary" data-pay="'+esc(p.id)+'">💰 سجّل خلاص</button>'+
+    '<div class="row"><button class="btn primary full-pay" data-full-pay="'+esc(p.id)+'">✅ خلاص كامل '+fullPayTotal().toLocaleString("ar-MA")+'</button>'+
+    '<button class="btn primary" data-pay="'+esc(p.id)+'">💰 سجّل خلاص</button>'+
     (wa?'<a class="btn" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 واتساب</a>':"")+'</div></div>';
   },{showEmpty:false}):'<div class="card" style="margin:12px 0 0"><p class="muted" style="margin:0;font-size:1rem">ما لقينا حتى لاعب بهاد الاسم</p></div>';
   bindPayButtons();
@@ -875,22 +960,20 @@ function renderPlayers(){
     return true;
   });
   const rows=cat?baseRows.filter(p=>catName(p)===cat):baseRows;
-  $("playersBody").innerHTML=(q.trim()&&!rows.length)
-    ?'<div class="card"><p class="muted" style="margin:0">ما لقينا حتى لاعب بهاد الاسم</p></div>'
+  $("playersBody").innerHTML=!rows.length
+    ?'<p class="empty-line">'+(q.trim()?"ما لقينا حتى لاعب بهاد الاسم":"ما كاين حتى لاعب هنا دابا")+'</p>'
     :groupedByCategory(rows,p=>{
-    const s=playerStatus(p);
+    const s=playerStatus(p),wa=whatsappLink(p);
     return '<div class="player">'+playerHeadHTML(p)+
     '<p class="muted" style="margin:4px 0">'+esc(p.category)+(p.active?"":" · غير نشيط")+
-    (p.guardian_name?"<br>اسم ولي الأمر: "+esc(p.guardian_name):"")+
-    (p.phone?"<br>نمرة ولي الأمر: 📞 "+esc(p.phone):"")+'</p>'+
-    '<p style="margin:8px 0">الاشتراك: '+(s.monthly?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
-    ' &nbsp;الانخراط: '+(s.joining?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
-    ' &nbsp;لصورنص: '+(!s.season?'<span class="badge warn">ضبط الموسم</span>':s.insurance?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+'</p>'+
-    '<p class="muted" style="margin:4px 0">الاستحقاق الجاي: <strong>'+esc(fmtDate(s.nextDue))+'</strong>'+(s.overdue?' <span class="badge bad">⏰ متأخر</span>':"")+'</p>'+
-    '<div class="row"><button class="btn primary" data-pay="'+esc(p.id)+'">💰 خلّص</button>'+
+    (p.phone?" · 📞 "+esc(p.phone):"")+'</p>'+
+    payBadges(s)+(s.overdue?'<p style="margin:2px 0"><span class="badge bad">⏰ متأخر</span></p>':"")+
+    '<div class="row">'+((s.monthly&&s.joining&&s.insurance)?"":'<button class="btn primary full-pay" data-full-pay="'+esc(p.id)+'">✅ خلاص كامل '+fullPayTotal().toLocaleString("ar-MA")+'</button>')+
+    '<button class="btn primary" data-pay="'+esc(p.id)+'">💰 سجّل خلاص</button>'+
+    (wa?'<a class="btn" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 واتساب</a>':"")+
     '<button class="btn" data-edit-player="'+esc(p.id)+'">✏️ تعديل</button>'+
-    '<button class="btn danger" data-delete-player="'+esc(p.id)+'">🗑️ حذف</button></div></div>';
-  },{selected:cat,showEmpty:true,categorySource:state.players});
+    '<button class="btn danger" data-delete-player="'+esc(p.id)+'" aria-label="حذف اللاعب">🗑️</button></div></div>';
+  },{selected:cat,showEmpty:false,categorySource:state.players});
   bindPayButtons();
   document.querySelectorAll("[data-edit-player]").forEach(b=>b.onclick=()=>editPlayer(b.dataset.editPlayer));
   document.querySelectorAll("[data-delete-player]").forEach(b=>b.onclick=()=>deletePlayer(b.dataset.deletePlayer));
@@ -914,6 +997,30 @@ function bindPayButtons(){
   document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{
     openPaymentForm(b.dataset.pay,b.dataset.payType||null);
   });
+  document.querySelectorAll("[data-full-pay]").forEach(b=>b.onclick=()=>fullPay(b.dataset.fullPay,b));
+}
+const FULL_PAY_DEFAULTS={monthly:100,joining:50,insurance:50};
+function fullPayAmount(type){
+  const v=Number(feeFor(type));
+  return Number.isFinite(v)&&feeFor(type)!=null&&feeFor(type)!==""?v:FULL_PAY_DEFAULTS[type];
+}
+function fullPayTotal(){
+  return ["monthly","joining","insurance"].reduce((sum,t)=>sum+fullPayAmount(t),0);
+}
+async function fullPay(playerId,btn){
+  const p=state.players.find(x=>x.id===playerId);if(!p)return;
+  const total=fullPayTotal();
+  if(!confirm("تسجل "+total.toLocaleString("ar-MA")+" درهم لـ "+p.full_name+"؟\nالشهري + الانخراط + لصورنص"))return;
+  if(btn)btn.disabled=true;
+  const types=["monthly","joining","insurance"];
+  const rows=types.map(type=>({player_id:playerId,type,period:periodForType(type),
+    amount:fullPayAmount(type),paid_at:todayISO(),
+    due_date:type==="monthly"?dueDate(periodOf()).toISOString().slice(0,10):type==="insurance"?(state.settings.insurance_due_date||null):null}));
+  const {error}=await client.from("payments").upsert(rows,{onConflict:"player_id,type,period"});
+  if(btn)btn.disabled=false;
+  if(error){msg("ما تسجّلش الخلاص: "+error.message);return;}
+  msg("تسجّل الخلاص الكامل ✅ "+total.toLocaleString("ar-MA")+" درهم لـ "+p.full_name,true);
+  await loadAll();
 }
 function renderPaymentsOverview(){
   const q=$("search").value,cat=$("payFilterCategory").value;
@@ -932,7 +1039,7 @@ function renderPaymentsOverview(){
     ' &nbsp;الانخراط: '+(s.joining?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
     ' &nbsp;لصورنص: '+(!s.season?'<span class="badge warn">ضبط الموسم</span>':s.insurance?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+'</p>'+
     (s.monthly?'<span class="badge ok">خلّص هاد الشهر ✅</span>'
-      :'<div class="row"><button class="btn primary" data-pay="'+esc(p.id)+'" data-pay-type="monthly">💰 سجّل أنه خلّص</button></div>')+'</div>';};
+      :'<div class="row"><button class="btn primary full-pay" data-full-pay="'+esc(p.id)+'">✅ خلاص كامل '+fullPayTotal().toLocaleString("ar-MA")+'</button><button class="btn primary" data-pay="'+esc(p.id)+'" data-pay-type="monthly">💰 سجّل أنه خلّص</button></div>')+'</div>';};
   const joiningLine=p=>{const s=playerStatus(p);
     return '<div class="player">'+playerHeadHTML(p)+
     '<p class="muted" style="margin:4px 0">'+esc(p.category)+'</p>'+
@@ -1022,9 +1129,10 @@ async function markAllPresent(){
 }
 function editPlayer(id){
   const p=state.players.find(x=>x.id===id);if(!p)return;
-  $("playerId").value=p.id;$("pName").value=p.full_name;$("pCategory").value=p.category;
+  $("quickSuccess").classList.add("hidden");openSection("registerSection");
+  $("playerId").value=p.id;$("pName").value=p.full_name;setPlayerCategory(p.category);
   $("pPhone").value=p.phone||"";$("pGuardian").value=p.guardian_name||"";
-  $("pActive").value=String(p.active);
+  $("pActive").value=String(p.active);$("pActiveField").classList.remove("hidden");$("searchBox").classList.add("hidden");
   $("pPhoto").value="";setPhotoPreview(p.photo_data||null,p.full_name);
   $("playerFormTitle").textContent="تعديل: "+p.full_name;openForm("playerFormWrap");
 }
@@ -1166,14 +1274,40 @@ Object.values(PAY_AMOUNT_IDS).forEach(id=>{$(id).addEventListener("input",update
 
 $("playerForm").addEventListener("submit",async e=>{
   e.preventDefault();
+  if(!$("pName").value.trim()){msg("كتب اسم اللاعب أولاً.");$("pName").focus();return;}
+  if(!$("pCategory").value){msg("اختار الفئة: اضغط على الصغار، الفتيان، الشباب، ولا الكبار 👇");return;}
   const row={full_name:$("pName").value.trim(),
     category:$("pCategory").value,phone:$("pPhone").value.trim()||null,guardian_name:$("pGuardian").value.trim()||null,
     active:$("pActive").value==="true",photo_data:pendingPhotoData};
   const id=$("playerId").value;
   if(!id)row.age=null;
-  const {error}=id?await client.from("players").update(row).eq("id",id):await client.from("players").insert(row);
-  if(error){msg(error.message);return;}
-  e.target.reset();$("playerId").value="";setPhotoPreview(null,"");closeForm("playerFormWrap");msg("تحفظ اللاعب ✅",true);await loadAll();
+  const saveBtn=$("playerSaveBtn");if(saveBtn)saveBtn.disabled=true;
+  let saved=null,error=null;
+  if(id){
+    ({error}=await client.from("players").update(row).eq("id",id));
+  }else{
+    let q=client.from("players").insert(row);
+    if(q&&typeof q.select==="function")q=q.select("id,full_name").single();
+    const res=await q;error=res&&res.error;saved=res&&res.data;
+  }
+  if(saveBtn)saveBtn.disabled=false;
+  if(error){msg("ما تحفظش اللاعب: "+error.message);return;}
+  const savedName=row.full_name;
+  e.target.reset();$("playerId").value="";setPlayerCategory("");setPhotoPreview(null,"");
+  closeForm("playerFormWrap");$("searchBox").classList.remove("hidden");
+  await loadAll();
+  if(!id){
+    const found=saved&&saved.id?saved:state.players.find(x=>x.full_name===savedName&&x.category===row.category);
+    lastSavedPlayerId=found?found.id:null;
+    $("quickSuccessText").textContent="تسجّل "+savedName+" ✅";
+    $("quickSuccessPay").classList.toggle("hidden",!lastSavedPlayerId);
+    $("quickSuccess").classList.remove("hidden");
+    $("quickSuccess").scrollIntoView({behavior:"smooth"});
+    msg("تسجّل "+savedName+" ✅",true);
+  }else{
+    $("quickSuccess").classList.add("hidden");
+    msg("تحفظ اللاعب ✅",true);
+  }
 });
 $("paymentForm").addEventListener("submit",async e=>{
   e.preventDefault();

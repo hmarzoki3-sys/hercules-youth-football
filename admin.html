@@ -235,6 +235,14 @@ table{display:block;overflow-x:auto}
 .wrap,.container,main,section,header,footer,.card,.player{max-width:100%}
 .chips,.row,.actions,.badges{flex-wrap:wrap}
 input,select,textarea{max-width:100%}
+.pay-check{display:flex;align-items:center;gap:10px;background:#08142e;border:2px solid #24406e;border-radius:14px;padding:10px 12px;margin:8px 0;cursor:pointer}
+.pay-check:has(input:checked){border-color:var(--gold);background:rgba(212,175,55,.12)}
+.pay-check input[type=checkbox]{width:30px;height:30px;flex:0 0 auto;accent-color:var(--gold)}
+.pay-check .pay-check-label{flex:1;font-weight:800;font-size:1rem}
+.pay-check .pay-check-amount{width:92px;flex:0 0 auto;text-align:center;font-weight:800}
+.pay-check .pay-check-unit{color:var(--muted);font-size:.85rem}
+#payTotal{font-size:1.15rem;font-weight:900;color:var(--gold2);text-align:center;margin:12px 0}
+#paymentFormWrap{scroll-margin-top:calc(var(--stickTop,90px) + 12px)}
 </style>
 </head>
 <body>
@@ -303,7 +311,7 @@ input,select,textarea{max-width:100%}
 <main id="appView" class="hidden">
 <p id="appMsg" aria-live="polite"></p>
 
-<div class="search-box">
+<div class="search-box" id="searchBox">
 <label for="search">🔍 قلب على لاعب</label>
 <div class="search-field">
 <input id="search" type="search" placeholder="🔍 قلب على لاعب بالاسم..." autocomplete="off" enterkeyhint="search" aria-label="قلب على لاعب بالاسم">
@@ -364,11 +372,13 @@ input,select,textarea{max-width:100%}
 <h3>سجّل أداء جديد</h3>
 <form id="paymentForm">
 <div class="field"><label>اللاعب</label><select id="payPlayer" required></select></div>
-<div class="field"><label>شنو خلّص؟</label><select id="payType"><option value="monthly">الاشتراك الشهري</option><option value="joining">🤝 الانخراط</option><option value="insurance">لصورنص</option></select></div>
-<div class="field hidden"><label>الفترة / الموسم</label><input id="payPeriod" required placeholder="2026-12 ولا 2026-2027"></div>
-<div class="field"><label>المبلغ (درهم)</label><input id="payAmount" type="number" min="0" step="0.01" required></div>
+<div class="field"><label>شنو خلّص؟ علّم على اللي خلّص، تقدر تختارهم بثلاثة ✅</label>
+<label class="pay-check"><input type="checkbox" data-pay-check="monthly"><span class="pay-check-label">⚽ الاشتراك الشهري</span><input class="pay-check-amount" id="payAmountMonthly" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
+<label class="pay-check"><input type="checkbox" data-pay-check="joining"><span class="pay-check-label">🤝 الانخراط</span><input class="pay-check-amount" id="payAmountJoining" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
+<label class="pay-check"><input type="checkbox" data-pay-check="insurance"><span class="pay-check-label">🛡️ لصورنص</span><input class="pay-check-amount" id="payAmountInsurance" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
+</div>
+<div id="payTotal">المجموع: 0 درهم</div>
 <div class="field"><label>نهار الأداء</label><input id="payDate" type="date" required></div>
-<div class="field hidden"><label>تاريخ الاستحقاق</label><input id="payDue" type="date"></div>
 <button class="btn primary big" type="submit">💾 حفظ الأداء</button>
 <button class="btn big" type="button" data-close-form="paymentFormWrap">إلغاء</button>
 </form></div>
@@ -561,8 +571,8 @@ function joiningPeriod(){
 function playerStatus(p){
   const period=periodOf(),today=new Date();today.setHours(0,0,0,0);
   const monthly=paymentFor(p.id,"monthly",period);
-  const season=state.settings.season||"";
-  const insurance=season?paymentFor(p.id,"insurance",season):null;
+  const season=state.settings.season||String(new Date().getFullYear());
+  const insurance=paymentFor(p.id,"insurance",season);
   const joining=paymentFor(p.id,"joining",joiningPeriod());
   const nextDue=monthly?dueDate(addMonths(period,1)):dueDate(period);
   const overdue=!monthly&&today>dueDate(period);
@@ -657,7 +667,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
 function openForm(wrapId){$(wrapId).classList.remove("hidden");$(wrapId).scrollIntoView({behavior:"smooth"});}
 function closeForm(wrapId){$(wrapId).classList.add("hidden");}
 document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{msg("");closeMenu();openSection(b.dataset.open);});
-document.querySelectorAll("[data-close-form]").forEach(b=>b.onclick=()=>closeForm(b.dataset.closeForm));
+document.querySelectorAll("[data-close-form]").forEach(b=>b.onclick=()=>{closeForm(b.dataset.closeForm);if(b.dataset.closeForm==="paymentFormWrap")$("searchBox").classList.remove("hidden");});
 $("addPlayerBtn").onclick=()=>{$("playerForm").reset();$("playerId").value="";setPhotoPreview(null,"");$("playerFormTitle").textContent="زيد لاعب جديد";openForm("playerFormWrap");};
 $("pPhoto").addEventListener("change",async e=>{
   const file=e.target.files&&e.target.files[0];if(!file)return;
@@ -665,7 +675,7 @@ $("pPhoto").addEventListener("change",async e=>{
   catch(err){msg("ما قدرناش نقراو هاد الصورة، جرّب صورة أخرى.");}
 });
 $("pPhotoRemove").onclick=()=>{$("pPhoto").value="";setPhotoPreview(null);};
-$("addPaymentBtn").onclick=()=>{syncPaymentDefaults();openForm("paymentFormWrap");};
+$("addPaymentBtn").onclick=()=>openPaymentForm(null,null);
 $("addEventBtn").onclick=()=>{$("eventForm").reset();$("eventId").value="";$("eventFormTitle").textContent="زيد حصة / مباراة";openForm("eventFormWrap");};
 $("addExpenseBtn").onclick=()=>{$("expenseForm").reset();$("expDate").value=new Date().toISOString().slice(0,10);openForm("expenseFormWrap");};
 document.querySelectorAll("#payStatusChips .chip").forEach(c=>c.onclick=()=>{
@@ -886,11 +896,23 @@ function renderPlayers(){
   document.querySelectorAll("[data-delete-player]").forEach(b=>b.onclick=()=>deletePlayer(b.dataset.deletePlayer));
 }
 
+function clearSearch(){
+  $("search").value="";
+  const box=$("searchResults");box.classList.add("hidden");box.innerHTML="";
+  $("searchClear").classList.add("hidden");
+  renderPlayers();renderPaymentsOverview();
+}
+function openPaymentForm(playerId,presetType){
+  clearSearch();
+  openSection("paymentsSection");
+  if(playerId)$("payPlayer").value=playerId;
+  syncPaymentDefaults(presetType||null);
+  $("searchBox").classList.add("hidden");
+  openForm("paymentFormWrap");
+}
 function bindPayButtons(){
   document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{
-    openSection("paymentsSection");$("payPlayer").value=b.dataset.pay;
-    if(b.dataset.payType)$("payType").value=b.dataset.payType;
-    syncPaymentDefaults();openForm("paymentFormWrap");
+    openPaymentForm(b.dataset.pay,b.dataset.payType||null);
   });
 }
 function renderPaymentsOverview(){
@@ -1022,13 +1044,28 @@ function renderPaymentForm(){
   if(current)$("payPlayer").value=current;
   syncPaymentDefaults();
 }
-function syncPaymentDefaults(){
-  const type=$("payType").value;
-  $("payPeriod").value=type==="monthly"?periodOf():type==="joining"?joiningPeriod():(state.settings.season||"");
-  const amount=type==="monthly"?state.settings.monthly_fee:type==="joining"?state.settings.joining_fee:state.settings.insurance_fee;
-  $("payAmount").value=amount??"";
+const PAY_AMOUNT_IDS={monthly:"payAmountMonthly",joining:"payAmountJoining",insurance:"payAmountInsurance"};
+function feeFor(type){
+  return type==="monthly"?state.settings.monthly_fee:type==="joining"?state.settings.joining_fee:state.settings.insurance_fee;
+}
+function periodForType(type){
+  return type==="monthly"?periodOf():joiningPeriod();
+}
+function checkedPayTypes(){
+  return [...document.querySelectorAll("[data-pay-check]:checked")].map(c=>c.dataset.payCheck);
+}
+function updatePayTotal(){
+  const total=checkedPayTypes().reduce((sum,type)=>sum+(Number($(PAY_AMOUNT_IDS[type]).value)||0),0);
+  $("payTotal").textContent="المجموع: "+total.toLocaleString("ar-MA")+" درهم";
+  return total;
+}
+function syncPaymentDefaults(presetType){
+  document.querySelectorAll("[data-pay-check]").forEach(c=>{
+    c.checked=presetType?c.dataset.payCheck===presetType:c.dataset.payCheck==="monthly";
+    $(PAY_AMOUNT_IDS[c.dataset.payCheck]).value=feeFor(c.dataset.payCheck)??"";
+  });
   $("payDate").value=new Date().toISOString().slice(0,10);
-  $("payDue").value=type==="monthly"?dueDate(periodOf()).toISOString().slice(0,10):type==="joining"?"":(state.settings.insurance_due_date||"");
+  updatePayTotal();
 }
 function renderRecentPayments(){
   const names=Object.fromEntries(state.players.map(p=>[p.id,p.full_name]));
@@ -1124,7 +1161,8 @@ $("attDate").addEventListener("change",loadAttendance);
 $("attAllPresent").onclick=markAllPresent;
 function syncStickTop(){const h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--stickTop",(h.offsetHeight+8)+"px");}
 window.addEventListener("resize",syncStickTop);syncStickTop();
-$("payType").addEventListener("change",syncPaymentDefaults);
+document.querySelectorAll("[data-pay-check]").forEach(c=>c.addEventListener("change",updatePayTotal));
+Object.values(PAY_AMOUNT_IDS).forEach(id=>{$(id).addEventListener("input",updatePayTotal);$(id).addEventListener("click",e=>e.preventDefault());});
 
 $("playerForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -1139,11 +1177,18 @@ $("playerForm").addEventListener("submit",async e=>{
 });
 $("paymentForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const row={player_id:$("payPlayer").value,type:$("payType").value,period:$("payPeriod").value.trim(),
-    amount:Number($("payAmount").value),paid_at:$("payDate").value,due_date:$("payDue").value||null};
-  const {error}=await client.from("payments").upsert(row,{onConflict:"player_id,type,period"});
+  const types=checkedPayTypes();
+  if(!$("payPlayer").value){msg("ختار اللاعب أولاً.");return;}
+  if(!types.length){msg("علّم على شنو خلّص: الشهري، الانخراط، ولا لصورنص ✅");return;}
+  const rows=types.map(type=>({player_id:$("payPlayer").value,type,period:periodForType(type),
+    amount:Number($(PAY_AMOUNT_IDS[type]).value),paid_at:$("payDate").value,
+    due_date:type==="monthly"?dueDate(periodOf()).toISOString().slice(0,10):type==="insurance"?(state.settings.insurance_due_date||null):null}));
+  if(rows.some(r=>!(r.amount>=0)||$(PAY_AMOUNT_IDS[r.type]).value==="")){msg("دخّل المبلغ ديال كل حاجة علّمتي عليها.");return;}
+  const {error}=await client.from("payments").upsert(rows,{onConflict:"player_id,type,period"});
   if(error){msg(error.message);return;}
-  closeForm("paymentFormWrap");msg("تسجّل الأداء ✅",true);await loadAll();
+  closeForm("paymentFormWrap");$("searchBox").classList.remove("hidden");
+  msg("تسجّل الخلاص ✅ "+types.map(payTypeLabel).join(" + ")+" — المجموع: "+rows.reduce((s,r)=>s+r.amount,0).toLocaleString("ar-MA")+" درهم",true);
+  await loadAll();
 });
 $("expenseForm").addEventListener("submit",async e=>{
   e.preventDefault();

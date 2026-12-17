@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=22">
+<link rel="manifest" href="manifest.webmanifest?v=23">
 <meta name="theme-color" content="#06122e">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -577,6 +577,10 @@ th,td{padding:6px 7px;font-size:.82rem}
 <div class="field"><label>تاريخ استحقاق لصورنص</label><input id="sInsuranceDue" type="date"></div>
 <button class="btn primary big" type="submit">💾 حفظ الإعدادات</button>
 </form>
+<h3 style="margin-top:24px">💾 النسخة الاحتياطية</h3>
+<p class="muted">حمّل نسخة من اللاعبين والخلاص والمصاريف والحضور والجدول، وخليها عندك فالتيليفون. إلا وقع أي مشكل، بيها نرجعو كلشي.</p>
+<button class="btn primary big" type="button" id="backupCsvBtn">💾 تحميل نسخة احتياطية</button>
+<button class="btn big" type="button" id="backupJsonBtn" style="margin-top:8px">تحميل نسخة كاملة (JSON)</button>
 <h3 style="margin-top:24px">كلمة سر الإدارة</h3>
 <p class="muted">إلا دخلتي من رابط الإيميل وبغيتي تصايب ولا تبدّل كلمة السر، دخلها هنا.</p>
 <form id="changePasswordForm">
@@ -589,7 +593,7 @@ th,td{padding:6px 7px;font-size:.82rem}
 </main>
 </div>
 
-<script src="config.js?v=22"></script>
+<script src="config.js?v=23"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -1426,6 +1430,78 @@ $("eventForm").addEventListener("submit",async e=>{
   if(error){msg(error.message);return;}
   e.target.reset();$("eventId").value="";closeForm("eventFormWrap");msg("تحفظ في الجدول ✅",true);await loadAll();
 });
+
+function csvCell(v){const t=String(v??"");return /[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;}
+function csvRow(cells){return cells.map(csvCell).join(",");}
+function downloadFile(name,content,type){
+  const blob=new Blob([content],{type:type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=name;a.style.display="none";
+  document.body.appendChild(a);
+  try{a.click();}catch(e){window.open(url,"_blank");}
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},4000);
+}
+async function fetchAttendanceAll(){
+  try{
+    const {data,error}=await client.from("attendance").select("*").order("session_date",{ascending:false});
+    return error?[]:(data||[]);
+  }catch(e){return [];}
+}
+function backupDate(){return new Date().toISOString().slice(0,10);}
+async function downloadBackupCsv(){
+  const btn=$("backupCsvBtn");btn.disabled=true;btn.textContent="⏳ كنوجدو النسخة...";
+  try{
+    const attendance=await fetchAttendanceAll();
+    const names=Object.fromEntries(state.players.map(p=>[p.id,p.full_name]));
+    const typeAr={monthly:"الاشتراك الشهري",joining:"الانخراط",insurance:"لصورنص"};
+    const lines=[];
+    lines.push(csvRow(["جمعية شباب هيركوليس لكرة القدم — نسخة احتياطية",backupDate()]));
+    lines.push("");
+    lines.push(csvRow(["اللاعبين"]));
+    lines.push(csvRow(["الاسم","الفئة","ولي الأمر","نمرة ولي الأمر","تاريخ التسجيل"]));
+    state.players.forEach(p=>lines.push(csvRow([p.full_name,p.category,p.guardian_name,p.phone,String(p.created_at||"").slice(0,10)])));
+    lines.push("");
+    lines.push(csvRow(["الخلاص"]));
+    lines.push(csvRow(["اللاعب","النوع","المبلغ (درهم)","الفترة","تاريخ الخلاص"]));
+    state.payments.forEach(p=>lines.push(csvRow([names[p.player_id]||"",typeAr[p.type]||p.type,p.amount,p.period,String(p.paid_at||"").slice(0,10)])));
+    lines.push("");
+    lines.push(csvRow(["المصاريف"]));
+    lines.push(csvRow(["العنوان","المبلغ (درهم)","التاريخ"]));
+    (state.expenses||[]).forEach(e=>lines.push(csvRow([e.title,e.amount,String(e.spent_at||"").slice(0,10)])));
+    lines.push("");
+    lines.push(csvRow(["حضور التدريب"]));
+    lines.push(csvRow(["اللاعب","التاريخ","حاضر؟"]));
+    attendance.forEach(a=>lines.push(csvRow([names[a.player_id]||"",a.session_date,a.present?"حاضر":"غائب"])));
+    lines.push("");
+    lines.push(csvRow(["التدريب والمباريات"]));
+    lines.push(csvRow(["النوع","الفئة","التاريخ والوقت","المكان","يبان للأعضاء؟"]));
+    state.events.forEach(e=>lines.push(csvRow([e.type,e.category,String(e.starts_at||"").replace("T"," ").slice(0,16),e.location,e.published?"نعم":"لا"])));
+    lines.push("");
+    lines.push(csvRow(["طلبات التسجيل"]));
+    lines.push(csvRow(["الاسم","الفئة","ولي الأمر","النمرة","الحالة","التاريخ"]));
+    state.registrations.forEach(r=>lines.push(csvRow([r.full_name,r.category,r.guardian_name,r.phone,r.status,String(r.created_at||"").slice(0,10)])));
+    downloadFile("hercules-backup-"+backupDate()+".csv","\uFEFF"+lines.join("\r\n"),"text/csv;charset=utf-8");
+    msg("تحمّلات النسخة الاحتياطية ✅ خليها عندك فالتيليفون.",true);
+  }catch(e){msg("ما قدرناش نحمّلو النسخة: "+e.message);}
+  btn.disabled=false;btn.textContent="💾 تحميل نسخة احتياطية";
+}
+async function downloadBackupJson(){
+  const btn=$("backupJsonBtn");btn.disabled=true;
+  try{
+    const attendance=await fetchAttendanceAll();
+    const players=state.players.map(p=>{const c={...p};delete c.photo_data;return c;});
+    const data={exported_at:new Date().toISOString(),settings:state.settings,players:players,
+      payments:state.payments,registrations:state.registrations,expenses:state.expenses||[],
+      attendance:attendance,schedule_events:state.events};
+    downloadFile("hercules-backup-"+backupDate()+".json",JSON.stringify(data,null,2),"application/json;charset=utf-8");
+    msg("تحمّلات النسخة الكاملة ✅",true);
+  }catch(e){msg("ما قدرناش نحمّلو النسخة: "+e.message);}
+  btn.disabled=false;
+}
+$("backupCsvBtn").addEventListener("click",downloadBackupCsv);
+$("backupJsonBtn").addEventListener("click",downloadBackupJson);
+
 $("settingsForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const row={monthly_fee:$("sMonthly").value?Number($("sMonthly").value):null,
@@ -1471,7 +1547,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=22", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=23", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);

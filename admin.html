@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=27">
+<link rel="manifest" href="manifest.webmanifest?v=28">
 <meta name="theme-color" content="#06122e">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -433,6 +433,25 @@ main{padding-top:6px}
 .cat-box .cat-count{min-width:42px;height:42px;font-size:1.15rem}
 .cat-back{grid-column:1/-1;min-height:48px!important;height:auto!important;border-radius:14px!important;font-size:1rem!important}
 .cat-current{grid-column:1/-1;text-align:center;font-weight:900;font-size:1.15rem;padding:4px}
+
+/* ===== v28: تذكير الخلاص + وصل الأداء + بطاقة اللاعب ===== */
+.reminder-box{border:2px solid var(--gold);background:linear-gradient(160deg,rgba(217,169,44,.16),rgba(255,255,255,.03))}
+.reminder-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-top:8px}
+.reminder-row .who{flex:1;min-width:0;font-weight:900}
+.reminder-row .who small{display:block;color:var(--muted);font-weight:800}
+.reminder-row .btn{min-height:46px;padding:8px 12px;white-space:normal}
+.receipt-card{background:#fff;color:#10203f;border:2px solid var(--gold);border-radius:22px;padding:18px 16px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.receipt-card .r-logo{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.receipt-card .r-club{font-weight:900;color:#0a2a6b;margin-top:4px}
+.receipt-card h3{margin:8px 0 2px;color:#0a2a6b;font-size:1.35rem}
+.receipt-card .r-lines{text-align:start;margin:12px 0;border-top:2px dashed #c9d4ea;border-bottom:2px dashed #c9d4ea;padding:10px 2px;line-height:2;font-weight:800}
+.receipt-card .r-total{background:#0a2a6b;color:#fff;border-radius:14px;padding:10px;font-weight:900;font-size:1.15rem}
+.receipt-card .r-thanks{color:#42557a;font-weight:800;margin:10px 0 0;line-height:1.7}
+.qr-season{display:inline-block;margin-top:6px;color:var(--gold2);font-weight:900}
+@media print{
+  #receiptPrint,#receiptPrint *{visibility:visible!important}
+  #receiptPrint{position:fixed;inset:0;margin:auto;width:88mm;height:fit-content;max-height:135mm;border-radius:5mm;padding:6mm 5mm;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -568,6 +587,7 @@ main{padding-top:6px}
 
 <section id="paymentsSection" class="hidden">
 <h2>💰 شكون خلّص / شكون لا</h2>
+<div class="card reminder-box" id="reminderBox"></div>
 <div class="cat-bar" id="payCatBar" role="group" aria-label="اختار فئة اللاعبين"></div>
 <input type="hidden" id="payFilterCategory" value="">
 <input type="hidden" id="payFilterStatus" value="">
@@ -704,10 +724,22 @@ main{padding-top:6px}
 <p class="muted" style="font-size:.9rem">البطاقة صغيرة، واجدة للطبع. اللاعب يجيبها معاه كل حصة 📷</p>
 </div>
 </div>
+
+<div id="receiptModal" class="qr-modal hidden" role="dialog" aria-modal="true" aria-label="وصل الأداء">
+<div class="qr-modal-box">
+<div id="receiptPrint" class="receipt-card"></div>
+<div class="qr-actions">
+<button class="btn primary" type="button" id="receiptPrintBtn">🖨️ طبع الوصل</button>
+<a class="btn" id="receiptWaBtn" href="#" target="_blank" rel="noopener">💬 صيفطو لولي الأمر</a>
+<button class="btn danger" type="button" id="receiptCloseBtn">✕ سدّ</button>
+</div>
+<p class="muted" style="font-size:.9rem">الوصل واجد للطبع، ولا صيفطو نيشان لولي الأمر فواتساب 🧾</p>
+</div>
+</div>
 </main>
 </div>
 
-<script src="config.js?v=27"></script>
+<script src="config.js?v=28"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
@@ -749,6 +781,59 @@ function registrationWhatsappLink(r){
   const text=encodeURIComponent("السلام عليكم 👋 معاك جمعية شباب هيركوليس لكرة القدم ⚽💙 توصلنا بطلب تسجيل "+(r.full_name||"اللاعب")+"، مرحبا بيه معانا. غادي نتواصلو معاك بخصوص الخطوات الجاية، شكراً لثقتكم.");
   return "https://wa.me/"+d+"?text="+text;
 }
+
+function waNumber(phone){let d=digitsOnly(phone||"");if(!d)return "";if(d.startsWith("0"))d="212"+d.slice(1);return d;}
+function reminderWhatsappLink(p){
+  const d=waNumber(p.phone);if(!d)return "";
+  const amount=fullPayAmount("monthly");
+  const text=encodeURIComponent("السلام عليكم 👋 معاك جمعية شباب هيركوليس لكرة القدم ⚽💙\nكنذكّروكم بلي الاشتراك الشهري ديال "+(p.full_name||"اللاعب")+" لشهر "+monthLabel(periodOf())+" مازال ما تخلّصش ("+amount.toLocaleString("ar-MA")+" درهم).\nتقدر تخلّص بشوية بشوية، ما كاين حتى مشكل 💙\nشكراً لتعاونكم.");
+  return "https://wa.me/"+d+"?text="+text;
+}
+function renderPaymentReminders(){
+  const box=$("reminderBox");if(!box)return;
+  const unpaid=state.players.filter(p=>p.active&&!playerStatus(p).monthly);
+  const now=new Date(),lastDay=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  const daysLeft=Math.max(0,lastDay-now.getDate());
+  if(!unpaid.length){
+    box.innerHTML='<h3 style="margin:0">🔔 تذكير الخلاص</h3><p style="margin:8px 0 0;font-weight:900;color:var(--ok)">كلشي خلّص الاشتراك ديال هاد الشهر ✅</p>';
+    return;
+  }
+  box.innerHTML='<h3 style="margin:0">🔔 تذكير الخلاص قبل نهاية الشهر ('+unpaid.length+')</h3>'+
+    '<p class="muted" style="margin:6px 0 0">باقي '+daysLeft+' يوم لنهاية '+esc(monthLabel(periodOf()))+'. اضغط على واتساب حدا كل لاعب وصيفط التذكير لولي الأمر 👇</p>'+
+    unpaid.map(p=>{
+      const wa=reminderWhatsappLink(p);
+      return '<div class="reminder-row">'+avatarHTML(p,true)+'<div class="who">'+esc(p.full_name)+'<small>'+esc(p.category)+' · '+esc(money(fullPayAmount("monthly")))+'</small></div>'+
+        (wa?'<a class="btn primary" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 ذكّر فواتساب</a>':'<span class="badge warn">ما كاينش رقم</span>')+'</div>';
+    }).join("");
+}
+let receiptCurrent=null;
+function receiptText(player,rows){
+  const total=rows.reduce((sum,r)=>sum+Number(r.amount||0),0);
+  const lines=rows.map(r=>"• "+payTypeLabel(r.type).replace(/^[^\u0600-\u06FF]+/,"")+" ("+r.period+"): "+Number(r.amount||0).toLocaleString("ar-MA")+" درهم").join("\n");
+  return "🧾 وصل أداء — جمعية شباب هيركوليس لكرة القدم ⚽💙\nاللاعب: "+(player.full_name||"")+"\nالفئة: "+(player.category||"")+"\n"+lines+"\nالمجموع: "+total.toLocaleString("ar-MA")+" درهم ✅\nالنهار: "+fmtDate(rows[0]&&rows[0].paid_at)+"\nشكراً لثقتكم 💙";
+}
+function openReceipt(player,rows){
+  if(!player||!rows||!rows.length)return;
+  receiptCurrent={player:player,rows:rows};
+  const total=rows.reduce((sum,r)=>sum+Number(r.amount||0),0);
+  const no="HERC-"+String(rows[0].paid_at||todayISO()).replace(/-/g,"")+"-"+String(player.id||"").slice(0,6).toUpperCase();
+  $("receiptPrint").innerHTML=
+    '<img class="r-logo" src="icons/icon-512.png" alt="شعار الجمعية">'+
+    '<div class="r-club">جمعية شباب هيركوليس لكرة القدم</div>'+
+    '<h3>🧾 وصل أداء</h3><div>رقم الوصل: <b dir="ltr">'+esc(no)+'</b></div>'+
+    '<div class="r-lines">اللاعب: <b>'+esc(player.full_name)+'</b><br>الفئة: '+esc(player.category)+
+    (player.guardian_name?'<br>ولي الأمر: '+esc(player.guardian_name):"")+
+    '<br>النهار: '+esc(fmtDate(rows[0].paid_at))+'<br>'+
+    rows.map(r=>esc(payTypeLabel(r.type))+' ('+esc(r.period)+'): <b>'+esc(money(r.amount))+'</b>').join("<br>")+'</div>'+
+    '<div class="r-total">المجموع: '+esc(money(total))+' ✅</div>'+
+    '<p class="r-thanks">توصلنا بالمبلغ، شكراً لثقتكم 💙⚽<br>واتساب الجمعية: 0619973848</p>';
+  const d=waNumber(player.phone),btn=$("receiptWaBtn");
+  if(d){btn.href="https://wa.me/"+d+"?text="+encodeURIComponent(receiptText(player,rows));btn.classList.remove("hidden");}
+  else btn.classList.add("hidden");
+  $("receiptModal").classList.remove("hidden");
+}
+function closeReceipt(){$("receiptModal").classList.add("hidden");}
+
 function initialsOf(name){
   const parts=String(name||"").trim().split(/\s+/).filter(Boolean);
   if(!parts.length)return "⚽";
@@ -1000,7 +1085,7 @@ async function loadAll(){
     expenses:expensesRes.error?[]:(expensesRes.data||[]),expensesError:expensesRes.error?expensesRes.error.message:null};
   renderAll();restoreScanSession();
 }
-function renderAll(){renderCategoryBars();renderAttendance();renderBadges();renderRegistrations();renderSearchResults();renderPlayers();renderPaymentsOverview();renderCounts();renderIncome();renderExpenses();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
+function renderAll(){renderCategoryBars();renderAttendance();renderBadges();renderRegistrations();renderSearchResults();renderPlayers();renderPaymentsOverview();renderPaymentReminders();renderCounts();renderIncome();renderExpenses();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
 function renderBadges(){
   const active=state.players.filter(p=>p.active);
   const pending=state.registrations.filter(r=>r.status==="pending").length;
@@ -1195,7 +1280,7 @@ function renderPlayers(){
     '<div class="row">'+((s.monthly&&s.joining&&s.insurance)?"":'<button class="btn primary full-pay" data-full-pay="'+esc(p.id)+'">✅ خلاص كامل '+fullPayTotal().toLocaleString("ar-MA")+'</button>')+
     '<button class="btn primary" data-pay="'+esc(p.id)+'">💰 سجّل خلاص</button>'+
     (wa?'<a class="btn" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 واتساب</a>':"")+
-    '<button class="btn" data-qr-card="'+esc(p.id)+'">🪪 بطاقة QR</button>'+
+    '<button class="btn" data-qr-card="'+esc(p.id)+'">🪪 بطاقة اللاعب</button>'+
     '<button class="btn" data-edit-player="'+esc(p.id)+'">✏️ تعديل</button>'+
     '<button class="btn danger" data-delete-player="'+esc(p.id)+'" aria-label="حذف اللاعب">🗑️</button></div></div>';
   },{selected:cat,showEmpty:false,categorySource:state.players});
@@ -1246,7 +1331,7 @@ async function fullPay(playerId,btn){
   if(btn)btn.disabled=false;
   if(error){msg("ما تسجّلش الخلاص: "+error.message);return;}
   msg("تسجّل الخلاص الكامل ✅ "+total.toLocaleString("ar-MA")+" درهم لـ "+p.full_name,true);
-  await loadAll();
+  await loadAll();openReceipt(p,rows);
 }
 function renderPaymentsOverview(){
   const q=$("search").value,cat=$("payFilterCategory").value;
@@ -1388,6 +1473,7 @@ function openQrCard(playerId){
     photo+
     '<div class="qr-name">'+esc(p.full_name)+'</div>'+
     '<div><span class="qr-cat">'+esc(p.category)+'</span></div>'+
+    '<div class="qr-season">🪪 بطاقة لاعب رسمية · موسم '+esc(state.settings.season||"2026")+'</div>'+
     '<div class="qr-code" id="qrCodeBox"></div>'+
     '<div class="qr-hint">📷 سكاني هاد الكود ملي توصل للتدريب</div>';
   $("qrModal").classList.remove("hidden");
@@ -1437,9 +1523,10 @@ async function downloadQrCard(){
     x.fillStyle="#d9a92c";const tw=Math.max(180,x.measureText(p.category).width+70);
     x.beginPath();x.roundRect(W/2-tw/2,555,tw,58,29);x.fill();
     x.fillStyle="#201600";x.font="900 36px system-ui,Tahoma,Arial";x.fillText(p.category,W/2,597);
-    x.fillStyle="#fff";x.beginPath();x.roundRect(W/2-165,645,330,330,24);x.fill();
+    x.fillStyle="#f3cd62";x.font="900 30px system-ui,Tahoma,Arial";x.fillText("بطاقة لاعب رسمية · موسم "+(state.settings.season||"2026"),W/2,640);
+    x.fillStyle="#fff";x.beginPath();x.roundRect(W/2-165,660,330,315,24);x.fill();
     const qrEl=document.querySelector("#qrCodeBox canvas")||document.querySelector("#qrCodeBox img");
-    if(qrEl)x.drawImage(qrEl,W/2-150,660,300,300);
+    if(qrEl)x.drawImage(qrEl,W/2-145,672,290,290);
     c.toBlob(b=>{
       if(!b){window.print();return;}
       const a=document.createElement("a");a.href=URL.createObjectURL(b);
@@ -1700,8 +1787,13 @@ function renderRecentPayments(){
   $("recentPayments").innerHTML=rows.length?"<h3 style='margin-top:22px'>آخر الأداءات</h3>"+rows.map(p=>
     '<p class="muted">'+avatarHTML(byId[p.player_id]||{full_name:names[p.player_id]},true)+" "+esc(names[p.player_id]||"لاعب")+" · "+payTypeLabel(p.type)+
     " · "+esc(p.period)+" · "+esc(money(p.amount))+" · "+esc(fmtDate(p.paid_at))+
-    ' <button class="btn danger" data-delete-payment="'+esc(p.id)+'">حذف</button></p>'
+    ' <button class="btn" data-receipt-payment="'+esc(p.id)+'">🧾 وصل</button> <button class="btn danger" data-delete-payment="'+esc(p.id)+'">حذف</button></p>'
   ).join(""):"";
+  document.querySelectorAll("[data-receipt-payment]").forEach(b=>b.onclick=()=>{
+    const pay=state.payments.find(x=>x.id===b.dataset.receiptPayment);
+    const player=pay&&state.players.find(x=>x.id===pay.player_id);
+    if(player)openReceipt(player,[pay]);
+  });
   document.querySelectorAll("[data-delete-payment]").forEach(b=>b.onclick=async()=>{
     if(!confirm("تحذف هاد الأداء؟"))return;
     const {error}=await client.from("payments").delete().eq("id",b.dataset.deletePayment);
@@ -1791,6 +1883,9 @@ $("scanManualBtn").onclick=()=>{const v=$("scanManual").value;if(v.trim()){$("sc
 $("scanManual").addEventListener("keydown",e=>{if(e.key==="Enter")$("scanManualBtn").click();});
 $("qrCloseBtn").onclick=closeQrCard;
 $("qrPrintBtn").onclick=()=>window.print();
+$("receiptPrintBtn").onclick=()=>window.print();
+$("receiptCloseBtn").onclick=closeReceipt;
+$("receiptModal").addEventListener("click",e=>{if(e.target.id==="receiptModal")closeReceipt();});
 $("qrDownloadBtn").onclick=downloadQrCard;
 $("qrModal").addEventListener("click",e=>{if(e.target===$("qrModal"))closeQrCard();});
 function syncStickTop(){const h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--stickTop",(h.offsetHeight+8)+"px");}
@@ -1848,7 +1943,8 @@ $("paymentForm").addEventListener("submit",async e=>{
   if(error){msg(error.message);return;}
   closeForm("paymentFormWrap");$("searchBox").classList.remove("hidden");
   msg("تسجّل الخلاص ✅ "+types.map(payTypeLabel).join(" + ")+" — المجموع: "+rows.reduce((s,r)=>s+r.amount,0).toLocaleString("ar-MA")+" درهم",true);
-  await loadAll();
+  const paidPlayer=state.players.find(x=>x.id===$("payPlayer").value);
+  await loadAll();if(paidPlayer)openReceipt(paidPlayer,rows);
 });
 $("expenseForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -1998,7 +2094,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=27", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=28", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);

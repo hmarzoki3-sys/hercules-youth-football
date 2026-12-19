@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=25">
+<link rel="manifest" href="manifest.webmanifest?v=26">
 <meta name="theme-color" content="#06122e">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -707,7 +707,7 @@ main{padding-top:6px}
 </main>
 </div>
 
-<script src="config.js?v=25"></script>
+<script src="config.js?v=26"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
@@ -741,6 +741,12 @@ function whatsappLink(p){
   let d=digitsOnly(p.phone||"");if(!d)return "";
   if(d.startsWith("0"))d="212"+d.slice(1);
   const text=encodeURIComponent("سلام، معاك جمعية شباب هيركوليس لكرة القدم ⚽ بخصوص اللاعب "+(p.full_name||""));
+  return "https://wa.me/"+d+"?text="+text;
+}
+function registrationWhatsappLink(r){
+  let d=digitsOnly(r.phone||"");if(!d)return "";
+  if(d.startsWith("0"))d="212"+d.slice(1);
+  const text=encodeURIComponent("السلام عليكم 👋 معاك جمعية شباب هيركوليس لكرة القدم ⚽💙 توصلنا بطلب تسجيل "+(r.full_name||"اللاعب")+"، مرحبا بيه معانا. غادي نتواصلو معاك بخصوص الخطوات الجاية، شكراً لثقتكم.");
   return "https://wa.me/"+d+"?text="+text;
 }
 function initialsOf(name){
@@ -1114,6 +1120,7 @@ function renderRegistrations(){
     "<br>نمرة ولي الأمر: "+esc(r.phone)+
     "<br>توصلنا بيه: "+esc(fmtDate(r.created_at))+"</p>"+
     '<div class="actions"><button class="btn primary" data-approve="'+esc(r.id)+'">✅ قبول</button>'+
+    (registrationWhatsappLink(r)?'<a class="btn" href="'+esc(registrationWhatsappLink(r))+'" target="_blank" rel="noopener">💬 جواب فواتساب</a>':"")+
     '<button class="btn danger" data-reject="'+esc(r.id)+'">❌ رفض</button></div></div>'
   ,{showEmpty:false})+'</div>';
   const toggle=document.querySelector("[data-toggle-pending]");
@@ -1991,7 +1998,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=25", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=26", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=24">
+<link rel="manifest" href="manifest.webmanifest?v=25">
 <meta name="theme-color" content="#06122e">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -167,7 +167,9 @@ button.count-card:active{transform:scale(.98)}
 .avatar.small{width:38px;height:38px;font-size:.85rem}
 .photo-pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .photo-pick .avatar{width:72px;height:72px;font-size:1.4rem}
-.photo-pick input[type=file]{flex:1;min-width:180px}
+.photo-pick input[type=file]{display:none}
+.photo-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-width:220px}
+.photo-actions .btn{min-height:48px;padding:8px 6px;font-size:.92rem;line-height:1.25}
 .att-summary{font-weight:900;color:var(--gold2);font-size:1.05rem;margin:12px 0}
 .att-row .row{display:flex;gap:8px;margin-top:11px}
 .att-btn{flex:1;min-height:56px;border-radius:15px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-size:1.08rem;font-weight:900;cursor:pointer}
@@ -359,6 +361,78 @@ body{padding-top:env(safe-area-inset-top)}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#04122e;z-index:59;pointer-events:none}
 header{top:env(safe-area-inset-top);padding-top:5px}
 
+/* ===== بطاقة QR + سكان الحضور ===== */
+.qr-modal{position:fixed;inset:0;z-index:300;background:rgba(2,8,24,.88);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.qr-modal.hidden{display:none!important}
+.qr-modal-box{width:min(380px,100%);text-align:center}
+.qr-card{background:linear-gradient(160deg,#0c1730,#04122e 60%,#1448a3);border:2px solid var(--gold);border-radius:22px;padding:16px 14px 14px;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.qr-card .qr-logo{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.qr-card .qr-club{font-weight:900;color:var(--gold2);font-size:.95rem;margin-top:4px}
+.qr-card .qr-photo{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #fff;margin-top:10px;background:#0a2a6b}
+.qr-card .qr-initials{display:inline-flex;align-items:center;justify-content:center;width:92px;height:92px;border-radius:50%;border:3px solid #fff;margin-top:10px;background:linear-gradient(135deg,#1448a3,#06173d);font-size:2rem;font-weight:900;color:var(--gold2)}
+.qr-card .qr-name{font-size:1.35rem;font-weight:900;margin-top:8px;line-height:1.3}
+.qr-card .qr-cat{display:inline-block;background:var(--gold);color:#201600;font-weight:900;border-radius:999px;padding:2px 16px;margin-top:5px}
+.qr-code{background:#fff;border-radius:14px;padding:10px;width:200px;height:200px;margin:12px auto 6px;display:flex;align-items:center;justify-content:center}
+.qr-code img,.qr-code canvas,.qr-code table{max-width:180px;max-height:180px}
+.qr-card .qr-hint{color:var(--muted);font-size:.85rem;font-weight:800}
+.qr-actions{display:flex;gap:8px;margin-top:12px}
+.qr-actions .btn{flex:1}
+.scan-wrap{margin-top:10px}
+#scanVideo{width:100%;max-height:340px;object-fit:cover;border-radius:16px;border:2px solid var(--gold);background:#000}
+#scanReader{border-radius:16px;overflow:hidden}
+#scanReader video{border-radius:16px}
+.scan-manual{display:flex;gap:8px;margin-top:10px}
+.scan-manual input{flex:1}
+.scan-success{background:rgba(98,217,154,.16);border:2px solid var(--ok);border-radius:16px;padding:14px;margin-top:12px;text-align:center}
+.scan-success .big{font-size:1.25rem;font-weight:900;color:var(--ok)}
+.scan-hint{color:var(--muted);font-weight:800;text-align:center;margin:8px 0 0}
+.scan-live{font-weight:900;color:var(--ok);text-align:center;margin-top:8px}
+#scanVideo.flash,#scanReader.flash{outline:5px solid var(--ok);outline-offset:-5px}
+.scan-toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:400;background:#0b3d24;color:#fff;border:2px solid var(--ok);border-radius:16px;padding:12px 20px;font-weight:900;font-size:1.15rem;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.18s;max-width:92vw;text-align:center}
+.scan-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.scan-toast.err{background:#4d1020;border-color:var(--bad)}
+.scan-session{margin-top:12px}
+.scan-session h3{margin:0 0 8px;color:var(--gold2)}
+.scan-row{display:flex;align-items:center;gap:10px;background:rgba(98,217,154,.1);border:1px solid rgba(98,217,154,.45);border-radius:14px;padding:8px 10px;margin-top:8px}
+.scan-row .who{flex:1;min-width:0;font-weight:900}
+.scan-row .who small{display:block;color:var(--muted);font-weight:800}
+.scan-row .btn{min-height:46px;padding:8px 14px}
+@media print{
+  @page{margin:5mm}
+  body{background:#fff!important}
+  body *{visibility:hidden!important}
+  #qrCardPrint,#qrCardPrint *{visibility:visible!important}
+  #qrCardPrint{position:fixed;inset:0;margin:auto;width:70mm;height:100mm;border-radius:6mm;padding:5mm 4mm;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #qrCardPrint .qr-logo{width:13mm;height:13mm}
+  #qrCardPrint .qr-photo,#qrCardPrint .qr-initials{width:22mm;height:22mm}
+  #qrCardPrint .qr-code{width:38mm;height:38mm;padding:2mm;margin-top:3mm}
+  #qrCardPrint .qr-code img,#qrCardPrint .qr-code canvas{width:34mm!important;height:34mm!important}
+  #qrCardPrint .qr-name{font-size:16pt}
+}
+
+/* ===== قائمة النقاط الثلاثة: النسخة الاحتياطية ===== */
+header{position:relative}
+#dotsBtn{margin-inline-start:auto;flex:0 0 auto;width:52px;height:52px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.07);color:#fff;font-size:1.8rem;line-height:1;font-weight:900;cursor:pointer}
+#dotsMenu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:150;width:min(320px,92vw);background:#0c1730;border:2px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+#dotsMenu h3{margin:2px 4px 10px;font-size:1rem}
+#dotsMenu button{width:100%;text-align:start;margin:6px 0}
+#dotsMenu p{margin:8px 4px 2px;font-size:.85rem;color:var(--muted);line-height:1.6}
+
+/* ===== v18: إصلاح أزرار اللاعبين والأزرار السريعة ===== */
+header{position:sticky;top:env(safe-area-inset-top);z-index:60;margin-bottom:12px}
+main{padding-top:6px}
+.quick-actions{margin:10px 0 12px}
+.quick-actions .btn{min-height:54px;padding:8px 6px;font-size:.98rem;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.player .row,.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.player .row .btn,.actions .btn{min-width:0;width:100%;min-height:50px;padding:7px 4px;font-size:.82rem;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.player .badge{white-space:normal;line-height:1.35}
+@media(max-width:380px){.player .row,.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.cat-bar{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;overflow:visible!important}
+.cat-box{min-height:104px!important;height:auto!important;border-radius:20px!important;flex-direction:column;gap:8px;padding:16px 10px!important;font-size:1.25rem!important;background:linear-gradient(160deg,rgba(217,169,44,.22),rgba(255,255,255,.04))!important}
+.cat-box .cat-count{min-width:42px;height:42px;font-size:1.15rem}
+.cat-back{grid-column:1/-1;min-height:48px!important;height:auto!important;border-radius:14px!important;font-size:1rem!important}
+.cat-current{grid-column:1/-1;text-align:center;font-weight:900;font-size:1.15rem;padding:4px}
 </style>
 </head>
 <body>
@@ -368,6 +442,14 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 <div class="head-titles">
 <div class="head-assoc">⚽ جمعية شباب هيركوليس لكرة القدم</div>
 <h1 id="currentTitle">إدارة هيركوليس</h1>
+</div>
+<button id="dotsBtn" class="hidden" type="button" aria-label="خيارات النسخة الاحتياطية" aria-haspopup="true" aria-expanded="false">⋮</button>
+<div id="dotsMenu" class="hidden" role="menu" aria-label="النسخة الاحتياطية">
+<h3>💾 نسخة احتياطية</h3>
+<button class="btn primary big" type="button" id="dotsBackupCsvBtn">💾 تحميل نسخة احتياطية (CSV)</button>
+<button class="btn big" type="button" id="dotsBackupJsonBtn">تحميل نسخة كاملة (JSON)</button>
+<button class="btn big" type="button" id="dotsBackupWaBtn">📲 صيفط النسخة لواتساب</button>
+<p>الواتساب: غادي تحمّل النسخة وتفتح المحادثة، ومن بعد زيد الملف بيدك فواتساب وصيفطو.</p>
 </div>
 </header>
 
@@ -465,7 +547,7 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 </div></div>
 <div class="field"><label for="pGuardian">اسم ولي الأمر (اختياري)</label><input id="pGuardian" placeholder="اسم ولي الأمر" autocomplete="off"></div>
 <div class="field"><label for="pPhone">نمرة ولي الأمر</label><input id="pPhone" type="tel" inputmode="tel" placeholder="06........" autocomplete="off"></div>
-<div class="field"><label>📸 صورة اللاعب (اختيارية)</label><div class="photo-pick"><span id="pPhotoPreview"><span class="avatar avatar-fallback">⚽</span></span><input id="pPhoto" type="file" accept="image/*" capture="environment" aria-label="اختار صورة اللاعب"><button class="btn danger hidden" type="button" id="pPhotoRemove">🗑️ حيّد الصورة</button></div></div>
+<div class="field"><label>📸 صورة اللاعب (اختيارية)</label><div class="photo-pick"><span id="pPhotoPreview"><span class="avatar avatar-fallback">⚽</span></span><div class="photo-actions"><button class="btn" type="button" id="pPhotoCameraBtn">📷 صوّر دابا</button><button class="btn" type="button" id="pPhotoGalleryBtn">🖼️ اختار من الصور/الملفات</button></div><input id="pPhotoCamera" type="file" accept="image/*" capture="environment" aria-label="صوّر صورة اللاعب"><input id="pPhoto" type="file" accept="image/*" aria-label="اختار صورة اللاعب من الصور أو الملفات"><button class="btn danger hidden" type="button" id="pPhotoRemove">🗑️ حيّد الصورة</button></div></div>
 <div class="field hidden" id="pActiveField"><label>مازال كيلعب معانا؟</label><select id="pActive"><option value="true">نعم</option><option value="false">لا</option></select></div>
 <button class="btn primary big" type="submit" id="playerSaveBtn">حفظ اللاعب ✅</button>
 <button class="btn big" type="button" data-close-form="playerFormWrap">إلغاء</button>
@@ -518,6 +600,22 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 <section id="attendanceSection" class="hidden">
 <h2>✅ حضور التدريب</h2>
 <div class="field"><label for="attDate">📅 نهار الحصة</label><input id="attDate" type="date"></div>
+<div class="card" style="margin-top:10px">
+<button class="btn primary big" type="button" id="scanBtn">📷 سكاني البطاقات بسرعة</button>
+<p class="scan-hint">غير تسكاني، غادي يتحل واتساب مباشرة بميساج الحضور: ضغط إرسال ورجع، والكاميرا غادي تكمل ⚡</p>
+<div id="scanWrap" class="scan-wrap hidden">
+<video id="scanVideo" playsinline muted></video>
+<div id="scanReader"></div>
+<p class="scan-live" id="scanLive" aria-live="polite"></p>
+<button class="btn danger big" type="button" id="scanStopBtn" style="margin-top:8px">✕ وقّف السكان</button>
+</div>
+<div class="scan-manual">
+<input id="scanManual" placeholder="ولا كتب الكود / اسم اللاعب هنا" autocomplete="off">
+<button class="btn primary" type="button" id="scanManualBtn">✅ سجّل</button>
+</div>
+<div id="scanResult" aria-live="polite"></div>
+<div id="scanSession" class="scan-session"></div>
+</div>
 <div class="cat-bar" id="attCatBar" role="group" aria-label="اختار فئة اللاعبين"></div>
 <input type="hidden" id="attFilterCategory" value="">
 <p class="att-summary" id="attSummary" aria-live="polite"></p>
@@ -595,11 +693,24 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 </form>
 </div>
 </section>
+<div id="qrModal" class="qr-modal hidden" role="dialog" aria-modal="true" aria-label="بطاقة اللاعب">
+<div class="qr-modal-box">
+<div id="qrCardPrint" class="qr-card"></div>
+<div class="qr-actions">
+<button class="btn primary" type="button" id="qrPrintBtn">🖨️ طبع البطاقة</button>
+<button class="btn" type="button" id="qrDownloadBtn">⬇️ تحميل صورة</button>
+<button class="btn danger" type="button" id="qrCloseBtn">✕ سدّ</button>
+</div>
+<p class="muted" style="font-size:.9rem">البطاقة صغيرة، واجدة للطبع. اللاعب يجيبها معاه كل حصة 📷</p>
+</div>
+</div>
 </main>
 </div>
 
-<script src="config.js?v=24"></script>
+<script src="config.js?v=25"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
 <script>
 const $=id=>document.getElementById(id);
 const cfg=window.HERCULES_SUPABASE||{};
@@ -735,9 +846,13 @@ function groupedByCategory(rows,renderItem,opts){
   }).join("");
 }
 function catBarHTML(selected,baseRows){
-  const btn=(val,label,count)=>'<button class="cat-btn'+(selected===val?" active":"")+'" type="button" data-cat-value="'+esc(val)+'" aria-pressed="'+(selected===val)+'"><span>'+esc(label)+'</span><span class="cat-count">'+count+'</span></button>';
-  return btn("","👥 الكل",baseRows.length)+
-    allCategories(baseRows).map(c=>btn(c,c,baseRows.filter(p=>catName(p)===c).length)).join("");
+  if(selected){
+    return '<button class="cat-btn cat-back" type="button" data-cat-value="">⬅️ رجوع للفئات</button>'+
+      '<div class="cat-current">👥 '+esc(selected)+' — '+baseRows.filter(p=>catName(p)===selected).length+' لاعب</div>';
+  }
+  return allCategories(baseRows).map(c=>
+    '<button class="cat-btn cat-box" type="button" data-cat-value="'+esc(c)+'" aria-pressed="false"><span>👥 '+esc(c)+'</span><span class="cat-count">'+baseRows.filter(p=>catName(p)===c).length+'</span></button>'
+  ).join("");
 }
 function renderCategoryBars(){
   const pb=$("playerCatBar"),yb=$("payCatBar"),ab=$("attCatBar");
@@ -762,6 +877,8 @@ function show(id){
   const inApp=id==="appView";
   $("signOutBtn").classList.toggle("hidden",!inApp);
   $("menuBtn").classList.toggle("hidden",!inApp);
+  $("dotsBtn").classList.toggle("hidden",!inApp);
+  if(!inApp)$("dotsMenu").classList.add("hidden");
   if(!inApp)closeMenu();
 }
 
@@ -837,12 +954,16 @@ $("quickSuccessPay").onclick=()=>{
   $("quickSuccess").classList.add("hidden");
   if(lastSavedPlayerId)openPaymentForm(lastSavedPlayerId,null);
 };
-$("pPhoto").addEventListener("change",async e=>{
+async function onPlayerPhotoChange(e){
   const file=e.target.files&&e.target.files[0];if(!file)return;
   try{setPhotoPreview(await resizePhoto(file));msg("تزادت الصورة 📸 ما تنساش تحفظ اللاعب.",true);}
   catch(err){msg("ما قدرناش نقراو هاد الصورة، جرّب صورة أخرى.");}
-});
-$("pPhotoRemove").onclick=()=>{$("pPhoto").value="";setPhotoPreview(null);};
+}
+$("pPhoto").addEventListener("change",onPlayerPhotoChange);
+$("pPhotoCamera").addEventListener("change",onPlayerPhotoChange);
+$("pPhotoCameraBtn").onclick=()=>{$("pPhotoCamera").value="";$("pPhotoCamera").click();};
+$("pPhotoGalleryBtn").onclick=()=>{$("pPhoto").value="";$("pPhoto").click();};
+$("pPhotoRemove").onclick=()=>{$("pPhoto").value="";$("pPhotoCamera").value="";setPhotoPreview(null);};
 $("addPaymentBtn").onclick=()=>openPaymentForm(null,null);
 $("addEventBtn").onclick=()=>{$("eventForm").reset();$("eventId").value="";$("eventFormTitle").textContent="زيد حصة / مباراة";openForm("eventFormWrap");};
 $("addExpenseBtn").onclick=()=>{$("expenseForm").reset();$("expDate").value=new Date().toISOString().slice(0,10);openForm("expenseFormWrap");};
@@ -871,7 +992,7 @@ async function loadAll(){
   const expensesRes=await client.from("expenses").select("*").order("spent_at",{ascending:false});
   state={settings:settings.data||{},registrations:registrations.data||[],players:players.data||[],payments:payments.data||[],events:events.data||[],
     expenses:expensesRes.error?[]:(expensesRes.data||[]),expensesError:expensesRes.error?expensesRes.error.message:null};
-  renderAll();
+  renderAll();restoreScanSession();
 }
 function renderAll(){renderCategoryBars();renderAttendance();renderBadges();renderRegistrations();renderSearchResults();renderPlayers();renderPaymentsOverview();renderCounts();renderIncome();renderExpenses();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
 function renderBadges(){
@@ -1043,6 +1164,8 @@ function renderSearchResults(){
 }
 function renderPlayers(){
   const q=$("search").value,cat=$("filterCategory").value,f=$("filterStatus").value;
+  $("statusChips").classList.toggle("hidden",!cat&&!q.trim());
+  if(!cat&&!q.trim()){$("playersBody").innerHTML="";return;}
   const baseRows=state.players.filter(p=>{
     const s=playerStatus(p);
     if(!matchesPlayer(p,q))return false;
@@ -1065,6 +1188,7 @@ function renderPlayers(){
     '<div class="row">'+((s.monthly&&s.joining&&s.insurance)?"":'<button class="btn primary full-pay" data-full-pay="'+esc(p.id)+'">✅ خلاص كامل '+fullPayTotal().toLocaleString("ar-MA")+'</button>')+
     '<button class="btn primary" data-pay="'+esc(p.id)+'">💰 سجّل خلاص</button>'+
     (wa?'<a class="btn" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 واتساب</a>':"")+
+    '<button class="btn" data-qr-card="'+esc(p.id)+'">🪪 بطاقة QR</button>'+
     '<button class="btn" data-edit-player="'+esc(p.id)+'">✏️ تعديل</button>'+
     '<button class="btn danger" data-delete-player="'+esc(p.id)+'" aria-label="حذف اللاعب">🗑️</button></div></div>';
   },{selected:cat,showEmpty:false,categorySource:state.players});
@@ -1092,6 +1216,7 @@ function bindPayButtons(){
     openPaymentForm(b.dataset.pay,b.dataset.payType||null);
   });
   document.querySelectorAll("[data-full-pay]").forEach(b=>b.onclick=()=>fullPay(b.dataset.fullPay,b));
+  document.querySelectorAll("[data-qr-card]").forEach(b=>b.onclick=()=>openQrCard(b.dataset.qrCard));
 }
 const FULL_PAY_DEFAULTS={monthly:100,joining:50,insurance:50};
 function fullPayAmount(type){
@@ -1118,6 +1243,8 @@ async function fullPay(playerId,btn){
 }
 function renderPaymentsOverview(){
   const q=$("search").value,cat=$("payFilterCategory").value;
+  $("payStatusChips").classList.toggle("hidden",!cat&&!q.trim());
+  if(!cat&&!q.trim()){$("paymentsOverview").innerHTML="";return;}
   const baseActive=state.players.filter(p=>p.active&&matchesPlayer(p,q));
   if(!baseActive.length){$("paymentsOverview").innerHTML='<div class="card"><p class="muted" style="margin:0">'+(q.trim()?"ما لقينا حتى لاعب بهاد الاسم":"ما كاين حتى لاعب دابا. زيد اللاعبين من بلاصة تسجيل اللاعبين.")+'</p></div>';return;}
   const active=cat?baseActive.filter(p=>catName(p)===cat):baseActive;
@@ -1172,6 +1299,19 @@ function attendanceRows(){
   const active=state.players.filter(p=>p.active);
   return cat?active.filter(p=>catName(p)===cat):active;
 }
+function attendanceWaLink(p,present){
+  let d=digitsOnly(p.phone||"");if(d.startsWith("0"))d="212"+d.slice(1);
+  if(!d)return "";
+  const text=present
+    ?"السلام عليكم 👋\nنعلمكم أن ابنكم "+p.full_name+" وصل إلى حصة التدريب اليوم وهو معنا في جمعية شباب هيركوليس لكرة القدم ⚽💙💛\nشكراً لثقتكم."
+    :"السلام عليكم 👋\nنعلمكم أن ابنكم "+p.full_name+" لم يحضر حصة التدريب اليوم في جمعية شباب هيركوليس لكرة القدم ⚽\nالمرجو إخبارنا بسبب الغياب، وشكراً لتعاونكم.";
+  return "https://wa.me/"+d+"?text="+encodeURIComponent(text);
+}
+function attendanceWaHTML(p,present){
+  const wa=attendanceWaLink(p,present);
+  if(wa)return '<div class="row" style="margin-top:8px"><a class="btn primary" style="flex:1;text-align:center" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 صيفط ميساج لولي الأمر</a></div>';
+  return '<p class="muted" style="margin:8px 0 0">ما كايناش نمرة ولي الأمر باش نصيفطو الميساج</p>';
+}
 function renderAttendance(){
   const list=$("attList");if(!list)return;
   if(!$("attDate").value)$("attDate").value=todayISO();
@@ -1184,12 +1324,15 @@ function renderAttendance(){
     return;
   }
   const cat=$("attFilterCategory").value;
+  $("attAllPresent").classList.toggle("hidden",!cat);
+  if(!cat){list.innerHTML="";return;}
   list.innerHTML=rows.length||cat?groupedByCategory(rows,p=>{
     const v=attMap[p.id];
     return '<div class="player att-row">'+playerHeadHTML(p)+
     '<p class="muted" style="margin:4px 0">'+esc(p.category)+'</p>'+
     '<div class="row"><button class="att-btn'+(v===true?" on-present":"")+'" type="button" data-att-present="'+esc(p.id)+'" aria-pressed="'+(v===true)+'">حاضر ✅</button>'+
-    '<button class="att-btn'+(v===false?" on-absent":"")+'" type="button" data-att-absent="'+esc(p.id)+'" aria-pressed="'+(v===false)+'">غائب ❌</button></div></div>';
+    '<button class="att-btn'+(v===false?" on-absent":"")+'" type="button" data-att-absent="'+esc(p.id)+'" aria-pressed="'+(v===false)+'">غائب ❌</button></div>'+
+    (v===true||v===false?attendanceWaHTML(p,v):"")+'</div>';
   },{selected:cat,showEmpty:true,categorySource:state.players.filter(p=>p.active)})
   :'<div class="card"><p class="muted" style="margin:0">ما كاين حتى لاعب دابا. زيد اللاعبين من بلاصة تسجيل اللاعبين.</p></div>';
   list.querySelectorAll("[data-att-present]").forEach(b=>b.onclick=()=>setAttendance(b.dataset.attPresent,true));
@@ -1221,13 +1364,287 @@ async function markAllPresent(){
   }
   msg("تعلّمو الكل حاضرين ✅",true);
 }
+/* ===== بطاقة QR + سكان الحضور ===== */
+let qrCurrentPlayer=null,scanStream=null,scanTimer=null,html5Scanner=null,scanBusy=false,scanRunning=false,scanDetecting=false;
+let scanSeen=new Map(),scanProcessing=new Set(),scanSessionList=[],scanAudio=null,scanToastTimer=null;
+let scanWaQueue=[],scanWaOpening=false,scanPausedForWa=false,scanResumeAfterWa=false,scanRestored=false;
+function qrPayload(p){return "HERCULES-PLAYER:"+p.id;}
+function openQrCard(playerId){
+  const p=state.players.find(x=>x.id===playerId);if(!p)return;
+  qrCurrentPlayer=p;
+  const photo=p.photo_data&&String(p.photo_data).startsWith("data:image/")
+    ?'<img class="qr-photo" src="'+esc(p.photo_data)+'" alt="صورة '+esc(p.full_name)+'">'
+    :'<span class="qr-initials">'+esc(initialsOf(p.full_name))+'</span>';
+  $("qrCardPrint").innerHTML=
+    '<img class="qr-logo" src="icons/icon-512.png" alt="شعار النادي">'+
+    '<div class="qr-club">جمعية شباب هيركوليس لكرة القدم</div>'+
+    photo+
+    '<div class="qr-name">'+esc(p.full_name)+'</div>'+
+    '<div><span class="qr-cat">'+esc(p.category)+'</span></div>'+
+    '<div class="qr-code" id="qrCodeBox"></div>'+
+    '<div class="qr-hint">📷 سكاني هاد الكود ملي توصل للتدريب</div>';
+  $("qrModal").classList.remove("hidden");
+  const box=$("qrCodeBox"),text=qrPayload(p);
+  const draw=()=>{
+    box.innerHTML="";
+    if(window.QRCode){
+      new QRCode(box,{text:text,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});
+    }else{
+      box.innerHTML='<img alt="QR" src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=0&data='+encodeURIComponent(text)+'">';
+    }
+  };
+  if(window.QRCode)draw();
+  else{
+    const sc=document.createElement("script");
+    sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+    sc.onload=draw;sc.onerror=draw;document.head.appendChild(sc);
+    setTimeout(()=>{if(!box.innerHTML)draw();},2500);
+  }
+}
+function closeQrCard(){$("qrModal").classList.add("hidden");}
+async function downloadQrCard(){
+  const p=qrCurrentPlayer;if(!p)return;
+  try{
+    const W=700,H=1000,c=document.createElement("canvas");c.width=W;c.height=H;
+    const x=c.getContext("2d");
+    const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0c1730");g.addColorStop(.6,"#04122e");g.addColorStop(1,"#1448a3");
+    x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.strokeStyle="#d9a92c";x.lineWidth=8;x.strokeRect(14,14,W-28,H-28);
+    const load=src=>new Promise(res=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;});
+    const circle=(img,cx,cy,r)=>{
+      x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.clip();
+      if(img)x.drawImage(img,cx-r,cy-r,r*2,r*2);
+      x.restore();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.strokeStyle="#fff";x.lineWidth=6;x.stroke();
+    };
+    const logo=await load("icons/icon-512.png");circle(logo,W/2,105,62);
+    x.textAlign="center";x.fillStyle="#f3cd62";x.font="900 34px system-ui,Tahoma,Arial";
+    x.fillText("جمعية شباب هيركوليس لكرة القدم",W/2,215);
+    const photo=p.photo_data?await load(p.photo_data):null;
+    if(photo)circle(photo,W/2,345,105);
+    else{
+      x.beginPath();x.arc(W/2,345,105,0,Math.PI*2);x.fillStyle="#1448a3";x.fill();
+      x.strokeStyle="#fff";x.lineWidth=6;x.stroke();
+      x.fillStyle="#f3cd62";x.font="900 84px system-ui,Tahoma,Arial";x.fillText(initialsOf(p.full_name),W/2,378);
+    }
+    x.fillStyle="#fff";x.font="900 52px system-ui,Tahoma,Arial";x.fillText(p.full_name,W/2,530);
+    x.fillStyle="#d9a92c";const tw=Math.max(180,x.measureText(p.category).width+70);
+    x.beginPath();x.roundRect(W/2-tw/2,555,tw,58,29);x.fill();
+    x.fillStyle="#201600";x.font="900 36px system-ui,Tahoma,Arial";x.fillText(p.category,W/2,597);
+    x.fillStyle="#fff";x.beginPath();x.roundRect(W/2-165,645,330,330,24);x.fill();
+    const qrEl=document.querySelector("#qrCodeBox canvas")||document.querySelector("#qrCodeBox img");
+    if(qrEl)x.drawImage(qrEl,W/2-150,660,300,300);
+    c.toBlob(b=>{
+      if(!b){window.print();return;}
+      const a=document.createElement("a");a.href=URL.createObjectURL(b);
+      a.download="بطاقة-"+p.full_name+".png";a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    },"image/png");
+  }catch(e){window.print();}
+}
+function findPlayerByCode(raw){
+  const code=String(raw||"").trim();if(!code)return null;
+  const id=code.replace(/^HERCULES-PLAYER:/i,"").trim();
+  let p=state.players.find(x=>x.id===id)||state.players.find(x=>x.id.toLowerCase()===id.toLowerCase());
+  if(p)return p;
+  const rows=state.players.filter(x=>matchesPlayer(x,code));
+  return rows.length===1?rows[0]:null;
+}
+function scanBeep(ok=true){
+  try{
+    scanAudio=scanAudio||new (window.AudioContext||window.webkitAudioContext)();
+    if(scanAudio.state==="suspended")scanAudio.resume();
+    const o=scanAudio.createOscillator(),g=scanAudio.createGain();
+    o.type="sine";o.frequency.value=ok?880:220;
+    g.gain.setValueAtTime(.18,scanAudio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,scanAudio.currentTime+.16);
+    o.connect(g);g.connect(scanAudio.destination);o.start();o.stop(scanAudio.currentTime+.17);
+  }catch(e){}
+}
+function scanToast(text,ok=true){
+  let t=$("scanToast");
+  if(!t){t=document.createElement("div");t.id="scanToast";t.className="scan-toast";t.setAttribute("aria-live","polite");document.body.appendChild(t);}
+  t.textContent=text;t.classList.toggle("err",!ok);t.classList.add("show");
+  clearTimeout(scanToastTimer);scanToastTimer=setTimeout(()=>t.classList.remove("show"),1800);
+  const v=$("scanVideo"),r=$("scanReader");
+  [v,r].forEach(el=>{if(el){el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),350);}});
+}
+function waLinkFor(p){return attendanceWaLink(p,true);}
+function persistScanSession(){
+  try{sessionStorage.setItem("herculesScanSession",JSON.stringify({date:todayISO(),ids:scanSessionList.map(p=>p.id),queue:scanWaQueue.map(p=>p.id)}));}catch(e){}
+}
+function restoreScanSession(){
+  if(scanRestored||scanSessionList.length||!state.players||!state.players.length)return;
+  scanRestored=true;
+  try{
+    const saved=JSON.parse(sessionStorage.getItem("herculesScanSession")||"null");
+    if(!saved||saved.date!==todayISO())return;
+    const byId=id=>state.players.find(p=>p.id===id);
+    scanSessionList=(saved.ids||[]).map(byId).filter(Boolean);
+    scanWaQueue=(saved.queue||[]).map(byId).filter(Boolean);
+    if(scanSessionList.length)renderScanSession();
+  }catch(e){}
+}
+function queueScanWhatsApp(p){
+  if(!waLinkFor(p)){scanToast("✅ "+p.full_name+" تسجّل حاضر — ما كايناش نمرة ولي الأمر");return;}
+  if(!scanWaQueue.some(x=>x.id===p.id))scanWaQueue.push(p);
+  persistScanSession();
+  openNextScanWhatsApp();
+}
+function openNextScanWhatsApp(){
+  if(scanWaOpening||!scanWaQueue.length)return;
+  const p=scanWaQueue.shift();
+  const wa=waLinkFor(p);
+  if(!wa){persistScanSession();openNextScanWhatsApp();return;}
+  scanWaOpening=true;scanPausedForWa=true;scanResumeAfterWa=scanRunning;
+  persistScanSession();
+  if(html5Scanner&&html5Scanner.pause){try{html5Scanner.pause(true);}catch(e){}}
+  const live=$("scanLive");
+  if(live)live.textContent="💬 كنفتح واتساب لولي أمر "+p.full_name+"… صيفط الميساج ورجع";
+  scanToast("✅ "+p.full_name+" وصل — كنفتح واتساب دابا 💬");
+  /* location.href ما كيتحبسش بحال popup، وكيحل تطبيق واتساب مباشرة */
+  setTimeout(()=>{window.location.href=wa;},500);
+  /* إلا بقينا فالصفحة (واتساب ما تحلش)، نرجعو السكان والزر كيبقى حدا الاسم */
+  setTimeout(()=>{
+    if(scanWaOpening&&document.visibilityState==="visible"){
+      scanWaOpening=false;scanPausedForWa=false;resumeScanAfterWa();
+      scanToast("إلا ما تحلش واتساب، ضغط الزر حدا الاسم 💬",false);
+    }
+  },6000);
+}
+function resumeScanAfterWa(){
+  if(html5Scanner&&html5Scanner.resume){try{html5Scanner.resume();}catch(e){}}
+  if(scanResumeAfterWa&&scanRunning){
+    const v=$("scanVideo");
+    const dead=scanStream&&scanStream.getTracks().some(t=>t.readyState!=="live");
+    if(dead){scanRunning=false;startScan();}
+    else{
+      if(v&&scanStream&&v.paused)v.play().catch(()=>{});
+      const live=$("scanLive");
+      if(live)live.textContent="📷 السكان خدام… تسكاناو "+scanSessionList.length+" — قرّب البطاقة الجاية";
+    }
+  }
+  scanResumeAfterWa=false;
+  if(scanWaQueue.length)setTimeout(openNextScanWhatsApp,700);
+}
+function returnedFromWhatsApp(){
+  if(!scanWaOpening)return;
+  scanWaOpening=false;scanPausedForWa=false;resumeScanAfterWa();
+}
+window.addEventListener("pageshow",returnedFromWhatsApp);
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")returnedFromWhatsApp();
+});
+function renderScanSession(){
+  const box=$("scanSession");if(!box)return;
+  if(!scanSessionList.length){box.innerHTML="";return;}
+  box.innerHTML="<h3>✅ تسكاناو دابا ("+scanSessionList.length+")</h3>"+scanSessionList.map(p=>{
+    const wa=waLinkFor(p);
+    return '<div class="scan-row"><div class="who">✅ '+esc(p.full_name)+"<small>"+esc(p.category)+"</small></div>"+
+      (wa?'<a class="btn primary" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 صيفط ميساج لولي الأمر</a>':"")+"</div>";
+  }).join("");
+  persistScanSession();
+  const live=$("scanLive");
+  if(live&&scanRunning&&!scanPausedForWa)live.textContent="📷 السكان خدام… تسكاناو "+scanSessionList.length+" — كمّل، قرّب البطاقة الجاية";
+}
+async function handleScanCode(raw){
+  const code=String(raw||"").trim();if(!code)return;
+  const now=Date.now();
+  if(now-(scanSeen.get(code)||0)<3000)return; /* debounce: نفس البطاقة 3 ثواني */
+  scanSeen.set(code,now);
+  const p=findPlayerByCode(code);
+  if(!p){
+    scanBeep(false);if(navigator.vibrate)navigator.vibrate(200);
+    scanToast("ما عرفناش هاد البطاقة ❌",false);
+    return;
+  }
+  if(scanProcessing.has(p.id))return;
+  if(scanSessionList.some(x=>x.id===p.id)){
+    scanToast("ℹ️ "+p.full_name+" تسجّل ديجا");
+    return;
+  }
+  scanProcessing.add(p.id);
+  const date=todayISO();$("attDate").value=date;
+  const {error}=await client.from("attendance")
+    .upsert({player_id:p.id,session_date:date,present:true},{onConflict:"player_id,session_date"});
+  scanProcessing.delete(p.id);
+  if(error){
+    scanSeen.delete(code);
+    scanBeep(false);if(navigator.vibrate)navigator.vibrate(200);
+    scanToast("ما تسجّلش "+p.full_name+": "+error.message,false);
+    return;
+  }
+  attMap[p.id]=true;attLoadedDate=date;renderAttendance();
+  scanSessionList.unshift(p);renderScanSession();
+  scanBeep(true);if(navigator.vibrate)navigator.vibrate([60,40,60]);
+  /* واتساب كيتحل مباشرة بميساج الحضور؛ ملي ترجع، الكاميرا كتكمل */
+  queueScanWhatsApp(p);
+}
+async function stopScan(){
+  scanRunning=false;scanWaQueue=[];scanWaOpening=false;scanPausedForWa=false;scanResumeAfterWa=false;persistScanSession();
+  const live=$("scanLive");if(live)live.textContent="";
+  if(scanTimer){clearInterval(scanTimer);scanTimer=null;}
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
+  const v=$("scanVideo");if(v)v.srcObject=null;
+  if(html5Scanner){
+    const sc=html5Scanner;html5Scanner=null;
+    try{await sc.stop();}catch(e){}
+    try{sc.clear();}catch(e){}
+  }
+  const w=$("scanWrap");if(w)w.classList.add("hidden");
+}
+function loadHtml5Qr(){
+  return new Promise((resolve,reject)=>{
+    if(window.Html5Qrcode)return resolve();
+    const sc=document.createElement("script");
+    sc.src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
+    sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc);
+  });
+}
+async function startScan(){
+  if(scanRunning)return;
+  scanRunning=true;scanBeep(true); /* يفتح الصوت بضغطة المستخدم */
+  $("scanWrap").classList.remove("hidden");
+  $("scanLive").textContent="📷 السكان خدام… قرّب البطاقة، ومن بعد اللي موراها";
+  renderScanSession();
+  try{
+    if("BarcodeDetector" in window){
+      const det=new BarcodeDetector({formats:["qr_code"]});
+      scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+      const v=$("scanVideo");v.classList.remove("hidden");$("scanReader").innerHTML="";
+      v.srcObject=scanStream;await v.play();
+      scanTimer=setInterval(async()=>{
+        if(scanDetecting||scanPausedForWa||v.readyState<2)return;
+        scanDetecting=true;
+        try{
+          const codes=await det.detect(v);
+          if(codes&&codes.length)handleScanCode(codes[0].rawValue);
+        }catch(e){}finally{scanDetecting=false;}
+      },150);
+      return;
+    }
+    throw new Error("no-detector");
+  }catch(e){
+    if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
+    try{
+      await loadHtml5Qr();
+      $("scanVideo").classList.add("hidden");
+      html5Scanner=new Html5Qrcode("scanReader");
+      await html5Scanner.start({facingMode:"environment"},{fps:15,qrbox:{width:240,height:240}},
+        txt=>{if(!scanPausedForWa)handleScanCode(txt);},()=>{});
+    }catch(e2){
+      await stopScan();
+      scanToast("الكاميرا ما بغاتش تخدم 📷 تأكد من الإذن",false);
+      $("scanResult").innerHTML='<div class="card"><p class="error" style="margin:0;font-weight:900">الكاميرا ما بغاتش تخدم 📷 تأكد من الإذن، ولا كتب الكود / اسم اللاعب بيدك لتحت.</p></div>';
+    }
+  }
+}
 function editPlayer(id){
   const p=state.players.find(x=>x.id===id);if(!p)return;
   $("quickSuccess").classList.add("hidden");openSection("registerSection");
   $("playerId").value=p.id;$("pName").value=p.full_name;setPlayerCategory(p.category);
   $("pPhone").value=p.phone||"";$("pGuardian").value=p.guardian_name||"";
   $("pActive").value=String(p.active);$("pActiveField").classList.remove("hidden");$("searchBox").classList.add("hidden");
-  $("pPhoto").value="";setPhotoPreview(p.photo_data||null,p.full_name);
+  $("pPhoto").value="";$("pPhotoCamera").value="";setPhotoPreview(p.photo_data||null,p.full_name);
   $("playerFormTitle").textContent="تعديل: "+p.full_name;openForm("playerFormWrap");
 }
 async function deletePlayer(id){
@@ -1361,6 +1778,14 @@ $("searchClear").onclick=()=>{$("search").value="";onSearch();$("search").focus(
 $("attDate").value=todayISO();
 $("attDate").addEventListener("change",loadAttendance);
 $("attAllPresent").onclick=markAllPresent;
+$("scanBtn").onclick=startScan;
+$("scanStopBtn").onclick=stopScan;
+$("scanManualBtn").onclick=()=>{const v=$("scanManual").value;if(v.trim()){$("scanManual").value="";handleScanCode(v);}};
+$("scanManual").addEventListener("keydown",e=>{if(e.key==="Enter")$("scanManualBtn").click();});
+$("qrCloseBtn").onclick=closeQrCard;
+$("qrPrintBtn").onclick=()=>window.print();
+$("qrDownloadBtn").onclick=downloadQrCard;
+$("qrModal").addEventListener("click",e=>{if(e.target===$("qrModal"))closeQrCard();});
 function syncStickTop(){const h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--stickTop",(h.offsetHeight+8)+"px");}
 window.addEventListener("resize",syncStickTop);syncStickTop();
 document.querySelectorAll("[data-pay-check]").forEach(c=>c.addEventListener("change",updatePayTotal));
@@ -1506,6 +1931,20 @@ async function downloadBackupJson(){
 }
 $("backupCsvBtn").addEventListener("click",downloadBackupCsv);
 $("backupJsonBtn").addEventListener("click",downloadBackupJson);
+const dotsBtn=$("dotsBtn"),dotsMenu=$("dotsMenu");
+function closeDotsMenu(){dotsMenu.classList.add("hidden");dotsBtn.setAttribute("aria-expanded","false");}
+dotsBtn.addEventListener("click",e=>{e.stopPropagation();const open=dotsMenu.classList.toggle("hidden")===false;dotsBtn.setAttribute("aria-expanded",open?"true":"false");});
+document.addEventListener("click",e=>{if(!dotsMenu.contains(e.target))closeDotsMenu();});
+$("dotsBackupCsvBtn").addEventListener("click",()=>{closeDotsMenu();downloadBackupCsv();});
+$("dotsBackupJsonBtn").addEventListener("click",()=>{closeDotsMenu();downloadBackupJson();});
+$("dotsBackupWaBtn").addEventListener("click",async()=>{
+  closeDotsMenu();
+  const wa=window.open("about:blank","_blank");
+  await downloadBackupCsv();
+  const text=encodeURIComponent("السلام، هادي النسخة الاحتياطية ديال بيانات جمعية شباب هيركوليس، حمّلتها وغادي نصيفطها هنا");
+  const url="https://wa.me/212619973848?text="+text;
+  if(wa){wa.location.href=url;}else{window.location.href=url;}
+});
 
 $("settingsForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -1552,7 +1991,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=24", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=25", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);

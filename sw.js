@@ -1,6 +1,6 @@
 /* جمعية شباب هيركوليس — Service Worker (PWA) */
 /* Bump this version on every release so old caches are deleted. */
-const CACHE = "hercules-v31-2026-12-21";
+const CACHE = "hercules-v32-2026-12-23";
 const APP_SHELL = [
   "./",
   "./index.html",

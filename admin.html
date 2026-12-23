@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=31">
+<link rel="manifest" href="manifest.webmanifest?v=32">
 <meta name="theme-color" content="#06122e">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -452,6 +452,37 @@ main{padding-top:6px}
   #receiptPrint,#receiptPrint *{visibility:visible!important}
   #receiptPrint{position:fixed;inset:0;margin:auto;width:88mm;height:fit-content;max-height:135mm;border-radius:5mm;padding:6mm 5mm;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ===== v32: الرئيسية بحال سيستيم ساهل ===== */
+.wrap{padding-bottom:110px}
+#homeSection{background:linear-gradient(180deg,#f4f8ff,#e8f0ff);color:#10203f;border-radius:26px;padding:14px;margin-bottom:12px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.dash-summary{display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;padding:14px;box-shadow:0 8px 24px rgba(10,42,107,.10)}
+.dash-ring{--pct:0%;flex:0 0 auto;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#0a3fd1 var(--pct),#dbe6fb 0);position:relative}
+.dash-ring:before{content:"";position:absolute;inset:10px;border-radius:50%;background:#fff}
+.dash-ring b{position:relative;font-size:1.05rem;color:#0a2a6b;text-align:center;line-height:1.25}
+.dash-ring small{display:block;font-size:.68rem;color:#5b6f96;font-weight:800}
+.dash-stats{flex:1;min-width:0;display:grid;gap:8px}
+.dash-stat{background:#eef4ff;border-radius:14px;padding:8px 12px}
+.dash-stat span{display:block;font-size:.78rem;font-weight:800;color:#5b6f96}
+.dash-stat b{font-size:1.12rem;color:#0a2a6b}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.dash-card{border:0;background:#fff;color:#10203f;border-radius:22px;padding:16px 10px 13px;min-height:118px;font:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(10,42,107,.10);text-align:center}
+.dash-card:active{transform:scale(.98)}
+.dash-ic{width:52px;height:52px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:1.45rem;color:#fff;background:linear-gradient(135deg,#0a3fd1,#0626a8)}
+.dash-card:nth-child(2) .dash-ic{background:linear-gradient(135deg,#d9a92c,#b98212)}
+.dash-card:nth-child(3) .dash-ic{background:linear-gradient(135deg,#159a6c,#0b6e4c)}
+.dash-card:nth-child(4) .dash-ic{background:linear-gradient(135deg,#7b4fd3,#552aa8)}
+.dash-card:nth-child(5) .dash-ic{background:linear-gradient(135deg,#e07b24,#b85a0d)}
+.dash-card:nth-child(6) .dash-ic{background:linear-gradient(135deg,#1488b8,#0a5f86)}
+.dash-card:nth-child(7) .dash-ic{background:linear-gradient(135deg,#5b6f96,#354a6e)}
+.dash-card b{display:block;font-size:.98rem;line-height:1.35;color:#10203f}
+.dash-card small{display:block;margin-top:3px;font-size:.78rem;font-weight:800;color:#7183a5;line-height:1.4}
+.bottom-nav{position:fixed;z-index:90;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(560px,94%);display:grid;grid-template-columns:1fr 1fr 64px 1fr 1fr;align-items:end;gap:2px;background:rgba(255,255,255,.97);border:1px solid #dbe6fb;border-radius:24px;padding:8px 8px 7px;box-shadow:0 16px 42px rgba(0,0,0,.38)}
+.bottom-nav button{border:0;background:transparent;color:#5b6f96;font:inherit;font-size:.72rem;font-weight:900;cursor:pointer;padding:4px 1px;border-radius:14px;line-height:1.25}
+.bottom-nav button span{display:block;font-size:1.25rem;line-height:1.15}
+.bottom-nav button.active{background:#0a3fd1;color:#fff}
+.bottom-nav .nav-plus{width:58px;height:58px;margin:-24px auto 0;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#201600;font-size:2rem;line-height:1;box-shadow:0 12px 28px rgba(217,169,44,.45);border:3px solid #fff}
+@media(max-width:380px){.dash-ring{width:92px;height:92px}.dash-card{min-height:110px;padding:13px 7px 11px}}
 </style>
 </head>
 <body>
@@ -476,7 +507,8 @@ main{padding-top:6px}
 <nav id="menuDrawer" class="royal-menu" aria-label="قائمة واجهات الإدارة" aria-hidden="true">
 <div class="royal-head"><b>القائمة</b><button class="royal-close" id="closeMenuBtn" type="button" aria-label="سد القائمة">✕</button></div>
 <div class="royal-items">
-<button class="royal-item menu-item active" type="button" data-open="registerSection" aria-current="page"><span class="ric">📝</span><span>تسجيل اللاعبين</span><span class="menu-badge hidden" id="pendingCount">0</span><span class="chev">⌄</span></button>
+<button class="royal-item menu-item active" type="button" data-open="homeSection" aria-current="page"><span class="ric">🏠</span><span>الرئيسية</span><span class="chev">⌄</span></button>
+<button class="royal-item menu-item" type="button" data-open="registerSection"><span class="ric">📝</span><span>تسجيل اللاعبين</span><span class="menu-badge hidden" id="pendingCount">0</span><span class="chev">⌄</span></button>
 <button class="royal-item menu-item" type="button" data-open="paymentsSection"><span class="ric">💰</span><span>شكون خلّص / شكون لا</span><span class="menu-badge hidden" id="unpaidCount">0</span><span class="chev">⌄</span></button>
 <button class="royal-item menu-item" type="button" data-open="attendanceSection"><span class="ric">✅</span><span>حضور التدريب</span><span class="chev">⌄</span></button>
 <button class="royal-item menu-item" type="button" data-open="countsSection"><span class="ric">👥</span><span>شحال من واحد فالجمعية</span><span class="chev">⌄</span></button>
@@ -548,7 +580,26 @@ main{padding-top:6px}
 <div id="searchResults" class="hidden" aria-live="polite"></div>
 </div>
 
-<section id="registerSection">
+
+<section id="homeSection">
+<div class="dash-summary">
+<div class="dash-ring" id="homeRing"><b><span id="homePaid">—</span><small>خلّصو هاد الشهر</small></b></div>
+<div class="dash-stats">
+<div class="dash-stat"><span>👥 مجموع اللاعبين</span><b id="homePlayers">كيتحمّل…</b></div>
+<div class="dash-stat"><span>💵 مداخيل هاد الشهر</span><b id="homeIncome">كيتحمّل…</b></div>
+</div>
+</div>
+<div class="dash-grid">
+<button class="dash-card" type="button" data-open="registerSection"><span class="dash-ic">📝</span><b>تسجيل اللاعبين</b><small id="homePending">طلبات جديدة: —</small></button>
+<button class="dash-card" type="button" data-open="paymentsSection"><span class="dash-ic">💰</span><b>شكون خلّص / شكون لا</b><small id="homeUnpaid">مازال ما خلّصو: —</small></button>
+<button class="dash-card" type="button" data-open="attendanceSection"><span class="dash-ic">✅</span><b>حضور التدريب</b><small>سجّل الحضور ولا سكاني البطاقة</small></button>
+<button class="dash-card" type="button" data-open="countsSection"><span class="dash-ic">👥</span><b>شحال من واحد</b><small id="homeCounts">اللاعبين بالفئات</small></button>
+<button class="dash-card" type="button" data-open="financeSection"><span class="dash-ic">💵</span><b>الأمور المالية</b><small id="homeFinance">المداخيل والمصاريف</small></button>
+<button class="dash-card" type="button" data-open="scheduleSection"><span class="dash-ic">📅</span><b>التدريب والمباريات</b><small id="homeEvents">الجدول: —</small></button>
+<button class="dash-card" type="button" data-open="settingsSection"><span class="dash-ic">⚙️</span><b>الإعدادات</b><small>الأثمنة والنسخة الاحتياطية</small></button>
+</div>
+</section>
+<section id="registerSection" class="hidden">
 <div id="registrations"></div>
 
 <div class="card hidden" id="playerFormWrap">
@@ -736,10 +787,18 @@ main{padding-top:6px}
 <p class="muted" style="font-size:.9rem">الوصل واجد للطبع، ولا صيفطو نيشان لولي الأمر فواتساب 🧾</p>
 </div>
 </div>
+
+<nav class="bottom-nav hidden" id="bottomNav" aria-label="التنقل السريع">
+<button type="button" data-open="homeSection" class="active"><span>🏠</span>الرئيسية</button>
+<button type="button" data-open="registerSection"><span>👥</span>اللاعبين</button>
+<button type="button" class="nav-plus" id="navPlusBtn" aria-label="سجّل لاعب جديد">+</button>
+<button type="button" data-open="paymentsSection"><span>💰</span>الخلاص</button>
+<button type="button" data-open="attendanceSection"><span>✅</span>الحضور</button>
+</nav>
 </main>
 </div>
 
-<script src="config.js?v=31"></script>
+<script src="config.js?v=32"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
@@ -969,12 +1028,13 @@ function show(id){
   $("signOutBtn").classList.toggle("hidden",!inApp);
   $("menuBtn").classList.toggle("hidden",!inApp);
   $("dotsBtn").classList.toggle("hidden",!inApp);
+  $("bottomNav").classList.toggle("hidden",!inApp);
   if(!inApp)$("dotsMenu").classList.add("hidden");
   if(!inApp)closeMenu();
 }
 
-const SECTIONS=["registerSection","paymentsSection","attendanceSection","countsSection","financeSection","scheduleSection","settingsSection"];
-const TITLES={registerSection:"📝 تسجيل اللاعبين",paymentsSection:"💰 شكون خلّص / شكون لا",attendanceSection:"✅ حضور التدريب",countsSection:"👥 شحال من واحد فالجمعية",financeSection:"💵 الأمور المالية",scheduleSection:"📅 التدريب والمباريات",settingsSection:"⚙️ الإعدادات"};
+const SECTIONS=["homeSection","registerSection","paymentsSection","attendanceSection","countsSection","financeSection","scheduleSection","settingsSection"];
+const TITLES={homeSection:"🏠 الرئيسية",registerSection:"📝 تسجيل اللاعبين",paymentsSection:"💰 شكون خلّص / شكون لا",attendanceSection:"✅ حضور التدريب",countsSection:"👥 شحال من واحد فالجمعية",financeSection:"💵 الأمور المالية",scheduleSection:"📅 التدريب والمباريات",settingsSection:"⚙️ الإعدادات"};
 function openMenu(){
   const overlay=$("menuOverlay");
   overlay.classList.remove("hidden");
@@ -998,6 +1058,7 @@ function openSection(id){
     b.classList.toggle("active",on);
     if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
   });
+  document.querySelectorAll(".bottom-nav [data-open]").forEach(b=>b.classList.toggle("active",b.dataset.open===id));
   $("currentTitle").textContent=TITLES[id]||"إدارة هيركوليس";
   window.scrollTo({top:0});
   if(id==="attendanceSection"){renderAttendance();loadAttendance();}
@@ -1031,6 +1092,7 @@ function openQuickRegister(){
 }
 
 $("quickRegisterBtn").onclick=openQuickRegister;
+$("navPlusBtn").onclick=openQuickRegister;
 $("quickPayBtn").onclick=()=>{
   $("quickSuccess").classList.add("hidden");
   closeForm("paymentFormWrap");closeForm("playerFormWrap");
@@ -1085,7 +1147,22 @@ async function loadAll(){
     expenses:expensesRes.error?[]:(expensesRes.data||[]),expensesError:expensesRes.error?expensesRes.error.message:null};
   renderAll();restoreScanSession();
 }
-function renderAll(){renderCategoryBars();renderAttendance();renderBadges();renderRegistrations();renderSearchResults();renderPlayers();renderPaymentsOverview();renderPaymentReminders();renderCounts();renderIncome();renderExpenses();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
+function renderHome(){
+  const active=state.players.filter(p=>p.active);
+  const paid=active.filter(p=>playerStatus(p).monthly).length;
+  const pending=state.registrations.filter(r=>r.status==="pending").length;
+  const d=incomeData();
+  $("homePaid").textContent=paid+" / "+active.length;
+  $("homeRing").style.setProperty("--pct",(active.length?Math.round(paid/active.length*100):0)+"%");
+  $("homePlayers").textContent=active.length+" لاعب";
+  $("homeIncome").textContent=money(d.total);
+  $("homePending").textContent="طلبات جديدة: "+pending;
+  $("homeUnpaid").textContent="مازال ما خلّصو: "+(active.length-paid);
+  $("homeCounts").textContent=active.length+" لاعب بالفئات";
+  $("homeFinance").textContent="هاد الشهر: "+money(d.total);
+  $("homeEvents").textContent="في الجدول: "+state.events.length;
+}
+function renderAll(){renderHome();renderCategoryBars();renderAttendance();renderBadges();renderRegistrations();renderSearchResults();renderPlayers();renderPaymentsOverview();renderPaymentReminders();renderCounts();renderIncome();renderExpenses();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
 function renderBadges(){
   const active=state.players.filter(p=>p.active);
   const pending=state.registrations.filter(r=>r.status==="pending").length;
@@ -1840,7 +1917,7 @@ async function enterApp(){
   if(/type=(recovery|invite)/.test(location.hash)){show("setPasswordView");return;}
   try{
     if(!(await checkAdmin())){show("notAdminView");return;}
-    show("appView");openSection("registerSection");await loadAll();
+    show("appView");openSection("homeSection");await loadAll();
   }catch(e){show("loginView");$("loginMsg").textContent="وقع مشكل: "+e.message;}
 }
 
@@ -2094,7 +2171,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=31", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=32", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);
